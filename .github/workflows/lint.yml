@@ -1,0 +1,32 @@
+name: Formatting and static analysis
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Clang tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-format-18 clang-tidy-18
+      - name: Check formatting
+        run: |
+          git ls-files -z -- '*.h' '*.cpp' '*.ino' |
+            xargs -0 clang-format-18 --dry-run --Werror
+      - name: Configure portable compilation database
+        run: >
+          cmake -S . -B build-lint -DBUILD_TESTING=OFF
+          -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+      - name: Analyze portable code
+        run: >
+          clang-tidy-18 -p build-lint
+          src/da2010x_protocol.cpp
+          src/daewoo_da2010x.cpp
+          src/transmission_backend.cpp

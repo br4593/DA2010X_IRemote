@@ -1,0 +1,6 @@
+/build/
+/build-*/
+/.pio/
+/.venv/
+__pycache__/
+CMakeUserPresets.json

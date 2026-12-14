@@ -1,0 +1,12 @@
+{
+  "name": "DaewooDA2010X",
+  "version": "0.1.0",
+  "description": "Experimental Arduino-IRremote transmitter for the Daewoo DA2010X heater",
+  "keywords": ["infrared", "heater", "da2010x"],
+  "license": "MIT",
+  "frameworks": ["arduino"],
+  "platforms": ["atmelavr", "espressif32"],
+  "headers": ["daewoo_da2010x.h"],
+  "dependencies": {"z3t0/IRremote": "4.4.1"},
+  "examples": "examples/*/*.ino"
+}

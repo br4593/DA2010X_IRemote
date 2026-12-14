@@ -1,0 +1,45 @@
+# Architecture
+
+```mermaid
+flowchart LR
+    App[Arduino sketch] --> Api[DaewooDA2010X]
+    Api --> Protocol[Portable protocol encoder]
+    Api --> Backend[TransmissionBackend scheduler]
+    Backend --> IRremote[Arduino-IRremote backend]
+    Backend --> Fake[Desktop fake backend]
+    IRremote --> GPIO[GPIO and carrier output]
+```
+
+The protocol module owns command values, waveform generation, and configuration validation. It expresses a physical frame as a fixed buffer of 23 durations and two 32-bit durations for the raw total and trailing silence. A CMake target builds the protocol without a controller or a hardware dependency.
+
+The public controller owns its configuration and stores a reference to the backend. Configuration changes are validated in full before committing. `Begin` initializes the selected output only, and `Send` builds one waveform and reuses it for every frame in that button press. Errors distinguish rejected input, observable backend failure, and schedule overruns.
+
+```mermaid
+sequenceDiagram
+    participant Sketch
+    participant Controller
+    participant Protocol
+    participant Scheduler
+    participant IRremote
+    Sketch->>Controller: Send(command, frame_count)
+    Controller->>Protocol: GenerateWaveform(command, config)
+    Protocol-->>Controller: Raw timings and trailing silence
+    Controller->>Scheduler: SendFrames(pin, waveform, carrier, frame_count)
+    loop Every requested frame
+        Scheduler->>IRremote: SendFrame(pin, timings, carrier)
+        IRremote-->>Scheduler: Local call completes
+        Scheduler->>Scheduler: Wait for frame deadline using elapsed time
+    end
+    Scheduler-->>Controller: TransmissionResult
+    Controller-->>Sketch: Success flag and stored Error
+```
+
+The scheduler measures around raw calls and waits out the remainder of each period, including the final period. Unsigned elapsed-time subtraction tolerates the microsecond clock wrapping. Each repeat uses the observed start reference so a late start does not compress the next period. A raw call that exceeds the configured period or a wait more than 100 µs late halts later repeats. GPIO latency, interrupts, and the carrier backend add real edge jitter.
+
+The Arduino backend compiles the Arduino-IRremote implementation in one translation unit and uses its global `IrSender`. It reselects the pin for each frame and releases the ESP32 LEDC route after each raw send so the next frame can configure its pin and carrier again. Instances share the transmitter, feedback configuration, and timer or PWM resources used by IRremote. Serialize calls across instances. Adding a separate implementation include of `IRremote.hpp` to the same sketch can cause duplicate definitions. The [Arduino-IRremote multiple-source instructions](https://github.com/Arduino-IRremote/Arduino-IRremote/tree/v4.4.1#using-the-new-hpp-files) explain declaration-only inclusion. This library exposes no receive interface.
+
+The desktop fake records pins, frame contents, carrier, and start times. It advances a controllable clock and injects delays and local failures. Tests exercise the same scheduler and controller used on Arduino. Bench validation is required for ESP32 timer behavior, AVR software PWM timing, and heater response.
+
+## Roadmap
+
+Future work includes a native ESP32 RMT backend, an IR receiver/decoder, non-blocking transmission and a queue, FreeRTOS integration, ESPHome and Home Assistant integrations, MQTT, and support for additional models after protocol verification.

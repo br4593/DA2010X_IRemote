@@ -1,0 +1,45 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure desktop targets
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+      - name: Build desktop targets
+        run: cmake --build build --parallel
+      - name: Run GoogleTest suite
+        run: ctest --test-dir build --output-on-failure
+
+  embedded:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        board: [uno, nano, esp32, esp32-c3, esp32-s3]
+        example:
+          - {name: BasicControl, flags: ""}
+          - {name: AllCommands, flags: "-D DA2010X_EXAMPLE_ALL_COMMANDS"}
+          - {name: SerialControl, flags: "-D DA2010X_EXAMPLE_SERIAL_CONTROL"}
+          - name: CustomConfiguration
+            flags: "-D DA2010X_EXAMPLE_CUSTOM_CONFIGURATION"
+    name: ${{ matrix.board }} / ${{ matrix.example.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PlatformIO
+        run: python -m pip install platformio==6.1.19
+      - name: Compile Arduino example
+        env:
+          PLATFORMIO_BUILD_FLAGS: ${{ matrix.example.flags }}
+        run: pio run -e "${{ matrix.board }}"
