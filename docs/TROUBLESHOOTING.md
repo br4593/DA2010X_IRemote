@@ -3,6 +3,9 @@
 | Symptom | Checks |
 | --- | --- |
 | No IR output | Confirm `Begin` succeeded, the sketch receives valid input, and the configured pin matches the driver wiring. Measure the drive GPIO with a scope or logic analyzer. |
+| BasicControl shows no startup text | Open Serial Monitor at 115200 baud and enter `h` to show initialization status without sending IR. |
+| BasicControl reports `kBackendFailure` on ESP32 | Check that the transmit pin is free and that other code is not using the same PWM resources. If using an earlier build, update the library before retesting repeats with IRremote 4.7.1. |
+| BasicControl reports `kTimingOverrun` | A frame or wait took longer than the scheduler allows. A partial transmission may already have gone out. Capture the timings on the bench before sending again. |
 | Frame appears electrically but no optical signal | Check LED polarity, MOSFET pinout, LED supply, series resistor, and common ground. Use a demodulating receiver to confirm optical output. |
 | Output only works nearby | Align the emitter with the receiver, check for obstructions or strong ambient light, and measure LED current against its component ratings. Verify carrier before changing the driver. |
 | Incorrect carrier | Measure the carrier within a mark at the drive GPIO or with a fast optical detector. Compare against the original remote. A demodulating receiver outputs the envelope. |

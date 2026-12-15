@@ -24,7 +24,7 @@ Document public APIs with Doxygen-compatible comments that describe the caller c
 Run formatting from the repository root. The CI workflow uses Clang tooling version 18.
 
 ```sh
-git ls-files -z -- '*.h' '*.cpp' '*.ino' | xargs -0 clang-format --dry-run --Werror
+git ls-files -z -- '*.h' '*.hpp' '*.cpp' '*.ino' | xargs -0 clang-format --dry-run --Werror
 ```
 
 Replace `--dry-run --Werror` with `-i` to apply formatting. For portable static analysis, configure CMake with a compilation database generator such as Ninja.

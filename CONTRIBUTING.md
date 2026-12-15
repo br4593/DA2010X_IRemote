@@ -23,4 +23,6 @@ PlatformIO builds BasicControl by default. Set `PLATFORMIO_BUILD_FLAGS` to one o
 
 For example, in a POSIX shell run `PLATFORMIO_BUILD_FLAGS="-D DA2010X_EXAMPLE_SERIAL_CONTROL" pio run -e uno`. In PowerShell set `$env:PLATFORMIO_BUILD_FLAGS = '-D DA2010X_EXAMPLE_SERIAL_CONTROL'` before invoking PlatformIO. Unset it to return to BasicControl.
 
+The [ESP32 bench project](pio-test/README.md) builds the library as a local PlatformIO dependency and runs BasicControl or AllCommands on an ESP32 Dev Module.
+
 Follow the documented formatting and static analysis commands. Add tests for new behavior, update affected documentation, and use Conventional Commits when practical. Report actual compile and hardware validation outcomes separately.

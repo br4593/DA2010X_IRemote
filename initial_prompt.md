@@ -17,11 +17,11 @@ Use Arduino-IRremote as the initial transmission backend.
 
 Follow the Google C++ Style Guide throughout the project, subject to explicitly documented embedded-platform compatibility exceptions.
 
-The protocol is reverse-engineered and has not yet been physically validated through transmitter playback.
+The protocol was reverse-engineered before transmitter playback testing. See [Validation](docs/VALIDATION.md) for current playback results.
 
 Implement actual repository files, not just a design proposal.
 
-## 2. Coding standard — mandatory
+## 2. Coding standard â€” mandatory
 
 Follow the official Google C++ Style Guide:
 
@@ -176,44 +176,44 @@ Create the following repository:
 ```text
 DaewooDA2010X/
 +-- .github/
-¦   +-- workflows/
-¦   ¦   +-- ci.yml
-¦   ¦   +-- lint.yml
-¦   +-- ISSUE_TEMPLATE/
-¦   ¦   +-- bug_report.md
-¦   +-- pull_request_template.md
+|   +-- workflows/
+|   |   +-- ci.yml
+|   |   +-- lint.yml
+|   +-- ISSUE_TEMPLATE/
+|   |   +-- bug_report.md
+|   +-- pull_request_template.md
 +-- src/
-¦   +-- daewoo_da2010x.h
-¦   +-- daewoo_da2010x.cpp
-¦   +-- da2010x_protocol.h
-¦   +-- da2010x_protocol.cpp
-¦   +-- transmission_backend.h
-¦   +-- irremote_backend.h
-¦   +-- irremote_backend.cpp
+|   +-- daewoo_da2010x.h
+|   +-- daewoo_da2010x.cpp
+|   +-- da2010x_protocol.h
+|   +-- da2010x_protocol.cpp
+|   +-- transmission_backend.h
+|   +-- irremote_backend.h
+|   +-- irremote_backend.cpp
 +-- examples/
-¦   +-- BasicControl/
-¦   ¦   +-- BasicControl.ino
-¦   +-- AllCommands/
-¦   ¦   +-- AllCommands.ino
-¦   +-- SerialControl/
-¦   ¦   +-- SerialControl.ino
-¦   +-- CustomConfiguration/
-¦       +-- CustomConfiguration.ino
+|   +-- BasicControl/
+|   |   +-- BasicControl.ino
+|   +-- AllCommands/
+|   |   +-- AllCommands.ino
+|   +-- SerialControl/
+|   |   +-- SerialControl.ino
+|   +-- CustomConfiguration/
+|       +-- CustomConfiguration.ino
 +-- tests/
-¦   +-- protocol_test.cpp
-¦   +-- timing_test.cpp
-¦   +-- configuration_test.cpp
-¦   +-- transmission_test.cpp
-¦   +-- fake_transmission_backend.h
+|   +-- protocol_test.cpp
+|   +-- timing_test.cpp
+|   +-- configuration_test.cpp
+|   +-- transmission_test.cpp
+|   +-- fake_transmission_backend.h
 +-- docs/
-¦   +-- USER_MANUAL.md
-¦   +-- API_REFERENCE.md
-¦   +-- PROTOCOL.md
-¦   +-- HARDWARE.md
-¦   +-- ARCHITECTURE.md
-¦   +-- CODING_STANDARD.md
-¦   +-- VALIDATION.md
-¦   +-- TROUBLESHOOTING.md
+|   +-- USER_MANUAL.md
+|   +-- API_REFERENCE.md
+|   +-- PROTOCOL.md
+|   +-- HARDWARE.md
+|   +-- ARCHITECTURE.md
+|   +-- CODING_STANDARD.md
+|   +-- VALIDATION.md
+|   +-- TROUBLESHOOTING.md
 +-- .clang-format
 +-- .clang-tidy
 +-- .editorconfig
@@ -979,7 +979,7 @@ Include:
 
 ### docs/VALIDATION.md
 
-Maintain the following initial validation matrix.
+Use the following matrix as the baseline for the validation record. Keep current playback results in [Validation](docs/VALIDATION.md).
 
 | Command | Evidence | Physical playback |
 |---|---|---|
@@ -996,7 +996,7 @@ Explicitly document:
 - 38 kHz carrier is assumed.
 - Minimum reliable frame count is unknown.
 - Four commands have reconstructed final-mark timing.
-- Physical playback has not been verified.
+- Record which commands have verified physical playback and the available test conditions.
 
 Provide instructions for comparing the original remote waveform against the generated waveform using an IR receiver, logic analyzer or oscilloscope.
 

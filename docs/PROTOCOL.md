@@ -50,4 +50,4 @@ One default frame (schematic, widths not to scale)
 
 The encoder supplies the raw backend with 23 durations. The final entry is a mark. A final one gives a 20,000 µs raw duration and a 7,200 µs nominal gap. A final zero gives 19,150 µs raw and an 8,050 µs nominal gap. The encoder calculates trailing silence from the configured period minus the sum of the raw durations. The scheduler includes time spent inside the backend when waiting for the next start.
 
-Repeated frames carry the same command. Three frames are provisional and the minimum reliable count remains unknown. See [Validation](VALIDATION.md) for per-command evidence and measurement instructions.
+Repeated frames carry the same command. Three frames are provisional and the minimum reliable count remains unknown. See [Validation](VALIDATION.md) for per-command evidence, confirmed heater playback, and measurement instructions.

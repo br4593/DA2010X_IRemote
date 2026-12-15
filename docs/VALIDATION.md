@@ -2,17 +2,19 @@
 
 ## Evidence and playback
 
-| Command | Evidence | Physical playback |
+| Command | Waveform evidence | Physical playback |
 | --- | --- | --- |
-| Power | Measured | Not tested |
-| Rotation | Reconstructed | Not tested |
-| TempUp | Reconstructed | Not tested |
-| Sun | Measured | Not tested |
-| Timer | Reconstructed | Not tested |
-| TempDown | Reconstructed | Not tested |
-| Animation | Measured | Not tested |
+| Power | Measured | Confirmed |
+| Rotation | Reconstructed | Confirmed |
+| TempUp | Reconstructed | Confirmed |
+| Sun | Measured | Confirmed |
+| Timer | Reconstructed | Confirmed |
+| TempDown | Reconstructed | Confirmed |
+| Animation | Measured | Confirmed |
 
-The nominal 38 kHz carrier is assumed. The minimum reliable frame count is unknown. Rotation, TempUp, Timer, and TempDown use reconstructed final-mark timing. Desktop tests verify encoding, configured timing arithmetic, and scheduling against a fake clock. Embedded builds check compilation and linkage. Physical playback remains pending.
+The playback report confirms that a DA2010X heater responded to all seven commands. The transmitter board, carrier setting, frame count, distance, and repeatability are undocumented.
+
+The nominal 38 kHz carrier is assumed. The minimum reliable frame count is unknown. Rotation, TempUp, Timer, and TempDown use reconstructed final-mark timing. Desktop tests verify encoding, configured timing arithmetic, and scheduling against a fake clock. Embedded builds check compilation and linkage.
 
 ## Compare the waveform
 

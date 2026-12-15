@@ -2,7 +2,7 @@
 
 Experimental Arduino C++ library for transmitting the seven button commands of the Daewoo DA2010X heater. Version `0.1.0` generates the reverse-engineered 12-bit IR waveform with Arduino-IRremote 4.4.1. It supports configurable carrier frequency, repeat count, and symbol timings.
 
-Build targets include Arduino Uno R3, classic ATmega328P Nano, ESP32 Dev Module, ESP32-C3-DevKitM-1, and ESP32-S3-DevKitC-1. Physical heater playback remains unverified. The default 38 kHz carrier is provisional, and the minimum reliable frame count is unknown.
+Build targets include Arduino Uno R3, classic ATmega328P Nano, ESP32 Dev Module, ESP32-C3-DevKitM-1, and ESP32-S3-DevKitC-1. All seven commands worked on a DA2010X heater during playback testing. The default 38 kHz carrier is provisional, and the minimum reliable frame count is unknown. See [Validation](docs/VALIDATION.md) for the playback record.
 
 ## Install
 
@@ -13,7 +13,7 @@ Build targets include Arduino Uno R3, classic ATmega328P Nano, ESP32 Dev Module,
 
 Connect a current-limited IR LED and low-side driver to D4 on the AVR boards or GPIO4 on the ESP32 development boards listed above. Follow [Hardware](docs/HARDWARE.md) for pin selection, wiring, and current calculations.
 
-Open **File → Examples → DaewooDA2010X → BasicControl**, upload it, and open Serial Monitor at 115200 baud. Enter `p` under direct supervision to send Power. Initialization leaves the LED idle.
+Open **File → Examples → DaewooDA2010X → BasicControl**, upload it, and open Serial Monitor at 115200 baud. Startup prints the transmit pin and leaves the LED idle. Enter `h` to show status if you opened the monitor after startup. Enter `p` under direct supervision to send Power.
 
 ```cpp
 #include <Arduino.h>
@@ -24,17 +24,19 @@ da2010x::DaewooDA2010X heater;
 void setup() {
   Serial.begin(115200);
   if (heater.Begin(4)) {
-    Serial.println("Enter p to send Power.");
+    Serial.println("IR ready on pin 4. Enter p to send Power.");
   } else {
-    Serial.println("Initialization failed.");
+    Serial.println("IR initialization failed on pin 4.");
   }
 }
 
 void loop() {
-  if (heater.IsInitialized() && Serial.available() > 0 &&
-      Serial.read() == 'p') {
-    if (!heater.Power()) {
-      Serial.println("Transmission failed.");
+  if (Serial.available() > 0 && Serial.read() == 'p') {
+    if (heater.Power()) {
+      Serial.println("Power sent.");
+    } else {
+      Serial.print("Transmission error code ");
+      Serial.println(static_cast<uint8_t>(heater.GetLastError()));
     }
   }
 }

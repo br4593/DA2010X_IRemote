@@ -54,7 +54,7 @@ Here `heater` is a controller and `explicit_button_press` comes from user input.
 | `kInvalidCommand` | The field is outside the seven defined commands. |
 | `kInvalidFrameCount` | Frame count is outside 1–8. |
 | `kInvalidConfiguration` | Carrier or waveform timing violates configured limits. |
-| `kBackendFailure` | Backend reported an observable local failure. The Arduino backend checks GPIO capability and, on Arduino ESP32 core 3.x, the LEDC release result. The raw-send API returns void. |
+| `kBackendFailure` | Backend reported an observable local failure. The Arduino backend checks GPIO capability and ESP32 LEDC configuration. Arduino ESP32 core 3.x also reports whether the PWM pin was released. |
 | `kTimingOverrun` | A frame call exceeded its period or the backend reported back more than 100 µs after its deadline. Later repeats are skipped. |
 
 Send checks initialization, command, and frame count in that order before generating a waveform.

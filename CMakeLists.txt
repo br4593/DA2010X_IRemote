@@ -53,4 +53,15 @@ if(BUILD_TESTING)
 
   include(GoogleTest)
   gtest_discover_tests(da2010x_tests)
+
+  add_executable(da2010x_esp32_tests
+    tests/esp32_backend_test.cpp
+    src/daewoo_da2010x.cpp
+    src/irremote_backend.cpp
+    src/transmission_backend.cpp)
+  target_include_directories(da2010x_esp32_tests PRIVATE tests/esp32_stubs)
+  target_compile_definitions(da2010x_esp32_tests PRIVATE ARDUINO ARDUINO_ARCH_ESP32)
+  target_link_libraries(da2010x_esp32_tests PRIVATE da2010x_protocol GTest::gtest_main)
+  enable_project_warnings(da2010x_esp32_tests)
+  gtest_discover_tests(da2010x_esp32_tests)
 endif()

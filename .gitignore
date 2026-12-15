@@ -2,5 +2,6 @@
 /build-*/
 /.pio/
 /.venv/
+.vscode/
 __pycache__/
 CMakeUserPresets.json

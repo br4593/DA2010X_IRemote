@@ -33,10 +33,12 @@ Inside this library's own checkout, `pio run` builds BasicControl for all config
 ## First application
 
 1. Build the driver and connect it to D4 or GPIO4 as described in [Hardware](HARDWARE.md).
-2. Open BasicControl and check that the controller initializes. Initialization leaves the transmitter idle.
+2. Upload BasicControl and open Serial Monitor at 115200 baud. The sketch reports initialization and leaves the transmitter idle. If you opened the monitor after startup, enter `h` to see the status again.
 3. Verify the output separately from the heater using the [validation procedure](VALIDATION.md). During a supervised test, point the LED at the heater receiver and enter `p` to send Power once.
 
-AllCommands maps one letter to each convenience method. SerialControl accepts one key per line at 115200 baud. Enable **Newline** or **Carriage return** in Serial Monitor. Enter `h` to display the menu and `r` followed by a separate digit from 1 through 8 to update the frame count. A count entry configures the library without transmitting.
+- **AllCommands** accepts `p` for Power, `r` for Rotation, `u` for Temperature Up, `d` for Temperature Down, `s` for Sun, `t` for Timer, and `a` for Animation.
+- **SerialControl** accepts one key per line at 115200 baud. Enable **Newline** or **Carriage return** in Serial Monitor, then enter `h` to display the menu. Enter `r` followed by a separate digit from 1 through 8 to update the frame count without transmitting.
+- **CustomConfiguration** accepts `s` to send Sun with the experimental settings.
 
 ## Sending and configuration
 
@@ -60,10 +62,9 @@ void setup() {
 
 void loop() {
   if (heater.IsInitialized() && Serial.available() > 0 &&
-      Serial.read() == 't') {
-    if (!heater.Send(da2010x::Command::kTimer, 2)) {
-      Serial.println("Transmission failed.");
-    }
+      Serial.read() == 't' && !heater.Send(da2010x::Command::kTimer, 2)) {
+    Serial.print("Transmission error code ");
+    Serial.println(static_cast<uint8_t>(heater.GetLastError()));
   }
 }
 ```
@@ -76,4 +77,4 @@ void loop() {
 
 Check [Troubleshooting](TROUBLESHOOTING.md) for wiring, dependency, build, timing, and reception issues. A true result means the transmitter completed the local schedule. A false result after sending started can still mean the heater received one or more frames. Observe the heater directly before sending a command again.
 
-Keep tests supervised, retain the heater's thermal protection and physical safeguards, and leave the heater idle during setup and reset. Keep calls to the blocking API in normal application code and serialize use of the shared Arduino-IRremote transmitter. See [Validation](VALIDATION.md) for the remaining hardware work.
+Keep tests supervised, retain the heater's thermal protection and physical safeguards, and leave the heater idle during setup and reset. Keep calls to the blocking API in normal application code and serialize use of the shared Arduino-IRremote transmitter. See [Validation](VALIDATION.md) for playback results and further measurements.

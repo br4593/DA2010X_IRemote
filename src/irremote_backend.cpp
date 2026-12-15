@@ -10,6 +10,7 @@
 #endif
 
 // Keep Arduino-IRremote's implementation in a single translation unit.
+#define NO_LED_SEND_FEEDBACK_CODE
 #include <IRremote.hpp>
 
 #include "da2010x_protocol.h"
@@ -50,19 +51,41 @@ class IrremoteBackend : public TransmissionBackend {
   bool SendFrame(uint8_t tx_pin, const Waveform& waveform,
                  uint8_t carrier_khz) override {
     IrSender.setSendPin(tx_pin);
-    IrSender.sendRaw(waveform.timings_us, kRawTimingCount, carrier_khz);
-    bool completed = true;
 #if defined(ARDUINO_ARCH_ESP32) && defined(SEND_PWM_BY_TIMER)
-    // Release the LEDC route so the next frame can change pin or carrier.
+    // IRremote's mark uses an 8-bit LEDC channel. Own its attachment here
+    // because IRremote can cache the pin and carrier across raw sends.
+    constexpr uint8_t kCarrierResolutionBits = 8;
+    const uint32_t carrier_hz = static_cast<uint32_t>(carrier_khz) * 1000U;
 #if ESP_ARDUINO_VERSION >= ESP_ARDUINO_VERSION_VAL(3, 0, 0)
-    completed = ledcDetach(tx_pin);
+    if (!ledcAttach(tx_pin, carrier_hz, kCarrierResolutionBits)) {
+      return false;
+    }
+#else
+    if (ledcSetup(SEND_LEDC_CHANNEL, carrier_hz, kCarrierResolutionBits) == 0) {
+      return false;
+    }
+    ledcAttachPin(tx_pin, SEND_LEDC_CHANNEL);
+#endif
+    for (uint8_t index = 0; index < kRawTimingCount; ++index) {
+      if (index % 2 == 0) {
+        IrSender.mark(waveform.timings_us[index]);
+      } else {
+        IrSender.space(waveform.timings_us[index]);
+      }
+    }
+#if ESP_ARDUINO_VERSION >= ESP_ARDUINO_VERSION_VAL(3, 0, 0)
+    const bool released = ledcDetach(tx_pin);
 #else
     ledcDetachPin(tx_pin);
+    const bool released = true;
 #endif
     pinMode(tx_pin, OUTPUT);
     digitalWrite(tx_pin, LOW);
+    return released;
+#else
+    IrSender.sendRaw(waveform.timings_us, kRawTimingCount, carrier_khz);
+    return true;
 #endif
-    return completed;
   }
 };
 

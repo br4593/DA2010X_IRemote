@@ -52,7 +52,9 @@ void loop() {
     default:
       return;
   }
-  if (!sent) {
+  if (sent) {
+    Serial.println(F("Command sent."));
+  } else {
     Serial.println(F("Transmission failed."));
   }
 }
