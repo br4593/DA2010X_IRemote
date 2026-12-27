@@ -1,19 +1,38 @@
 # DaewooDA2010X
 
-Experimental Arduino C++ library for transmitting the seven button commands of the Daewoo DA2010X heater. Version `0.1.0` generates the reverse-engineered 12-bit IR waveform with Arduino-IRremote 4.4.1. It supports configurable carrier frequency, repeat count, and symbol timings.
+An experimental Arduino C++ library that sends the seven button commands of the Daewoo DA2010X heater remote over infrared.
 
-Build targets include Arduino Uno R3, classic ATmega328P Nano, ESP32 Dev Module, ESP32-C3-DevKitM-1, and ESP32-S3-DevKitC-1. All seven commands worked on a DA2010X heater during playback testing. The default 38 kHz carrier is provisional, and the minimum reliable frame count is unknown. See [Validation](docs/VALIDATION.md) for the playback record.
+- **Boards:** Arduino Uno R3, classic ATmega328P Nano, ESP32 Dev Module, ESP32-C3-DevKitM-1, and ESP32-S3-DevKitC-1.
+- **Status:** version `0.1.0`. All seven commands worked on a DA2010X heater in playback testing. The 38 kHz carrier is assumed, and the minimum reliable frame count is unknown. See [Validation](docs/VALIDATION.md).
+- **Dependency:** Arduino-IRremote 4.4.1.
 
 ## Install
 
-- **Arduino IDE** — Install **IRremote 4.4.1** in Library Manager. ZIP the `DaewooDA2010X` folder with `library.properties` and `src/` at its root, then choose **Sketch → Include Library → Add .ZIP Library**.
-- **PlatformIO** — Copy the library into your project's `lib/DaewooDA2010X/` directory, then add `z3t0/IRremote@4.4.1` to `lib_deps`. To build this repository directly, run `pio run` or use `pio run -e uno` for a single board.
+**PlatformIO.** Add the library to `lib_deps`. It installs IRremote as a dependency.
+
+```ini
+lib_deps = https://github.com/br4593/DA2010X_IRemote.git
+```
+
+**Arduino IDE.** Install **IRremote 4.4.1** in Library Manager. Download this repository as a ZIP, then choose **Sketch → Include Library → Add .ZIP Library**.
 
 ## Quick start
 
-Connect a current-limited IR LED and low-side driver to D4 on the AVR boards or GPIO4 on the ESP32 development boards listed above. Follow [Hardware](docs/HARDWARE.md) for pin selection, wiring, and current calculations.
+1. Connect a current-limited IR LED through a low-side driver to D4 on AVR boards or GPIO4 on ESP32 boards. Follow [Hardware](docs/HARDWARE.md) for wiring and current calculations.
+2. Open and upload [BasicControl](examples/BasicControl/BasicControl.ino).
+3. Open Serial Monitor at 115200 baud with **Newline** or **Carriage return** enabled.
+4. Enter `h` to show status. Under direct supervision, enter `p` to send Power.
 
-Open **File → Examples → DaewooDA2010X → BasicControl**, upload it, and open Serial Monitor at 115200 baud. Startup prints the transmit pin and leaves the LED idle. Enter `h` to show status if you opened the monitor after startup. Enter `p` under direct supervision to send Power.
+The sketches send nothing at startup and accept one key per line.
+
+| Example | Shows |
+| --- | --- |
+| [BasicControl](examples/BasicControl/BasicControl.ino) | Power, status, and error reporting |
+| [AllCommands](examples/AllCommands/AllCommands.ino) | One key for each of the seven commands |
+| [SerialControl](examples/SerialControl/SerialControl.ino) | A menu with an adjustable frame count |
+| [CustomConfiguration](examples/CustomConfiguration/CustomConfiguration.ino) | Experimental carrier and timing settings |
+
+## Use the library
 
 ```cpp
 #include <Arduino.h>
@@ -21,30 +40,12 @@ Open **File → Examples → DaewooDA2010X → BasicControl**, upload it, and op
 
 da2010x::DaewooDA2010X heater;
 
-void setup() {
-  Serial.begin(115200);
-  if (heater.Begin(4)) {
-    Serial.println("IR ready on pin 4. Enter p to send Power.");
-  } else {
-    Serial.println("IR initialization failed on pin 4.");
-  }
-}
+// Call once from setup(). This sends nothing.
+bool StartHeaterRemote() { return heater.Begin(4); }
 
-void loop() {
-  if (Serial.available() > 0 && Serial.read() == 'p') {
-    if (heater.Power()) {
-      Serial.println("Power sent.");
-    } else {
-      Serial.print("Transmission error code ");
-      Serial.println(static_cast<uint8_t>(heater.GetLastError()));
-    }
-  }
-}
+// Call only in response to explicit user input.
+bool PressPower() { return heater.Power(); }
 ```
-
-A successful call reports local transmission. Whether the heater received or acted on the command is unknown.
-
-## Commands
 
 | Button | Helper | Physical frame |
 | --- | --- | --- |
@@ -56,11 +57,31 @@ A successful call reports local transmission. Whether the heater received or act
 | Timer | `Timer()` | `0xD90` |
 | Animation | `Animation()` | `0xDBF` |
 
+Each call blocks for about 82 ms with the default three frames. See the [API reference](docs/API_REFERENCE.md) for configuration and errors.
+
+## Before you rely on it
+
+- **There is no feedback.** A true result means local transmission completed. The heater's response is unknown.
+- **Do not retry automatically.** A false result can follow frames that already went out, and Power, Rotation, and Animation may toggle state.
+- **Supervise the heater** during tests and keep its physical safeguards and thermal protection in place.
+- **On ESP32 core 2.x**, keep other PWM outputs off LEDC channels 0 and 1. See [ESP32 PWM channels](docs/ARCHITECTURE.md#esp32-pwm-channels).
+
 ## Documentation
 
-- [User manual](docs/USER_MANUAL.md) and [API reference](docs/API_REFERENCE.md)
-- [Protocol and evidence](docs/PROTOCOL.md) and [validation procedure](docs/VALIDATION.md)
-- [Hardware](docs/HARDWARE.md) and [troubleshooting](docs/TROUBLESHOOTING.md)
-- [Architecture and roadmap](docs/ARCHITECTURE.md) and [coding standard](docs/CODING_STANDARD.md)
+- **Using it:** [User manual](docs/USER_MANUAL.md), [API reference](docs/API_REFERENCE.md), [Hardware](docs/HARDWARE.md), [Troubleshooting](docs/TROUBLESHOOTING.md)
+- **How it works:** [Protocol](docs/PROTOCOL.md), [Architecture and roadmap](docs/ARCHITECTURE.md), [Validation](docs/VALIDATION.md)
+- **Developing it:** [Contributing](CONTRIBUTING.md), [Coding standard](docs/CODING_STANDARD.md), [Changelog](CHANGELOG.md)
 
-See [Contributing](CONTRIBUTING.md) for build, test, and review instructions. See [LICENSE](LICENSE) for the proposed MIT terms, subject to repository-owner approval.
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `src/` | Library sources |
+| `examples/` | Arduino sketches |
+| `tests/` | Desktop tests, which need no hardware |
+| `docs/` | Guides and reference |
+| `extras/platformio/` | Selects which sketch `pio run` builds in this checkout |
+
+## License
+
+See [LICENSE](LICENSE) for the proposed MIT terms, subject to repository-owner approval.

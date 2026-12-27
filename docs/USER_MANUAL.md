@@ -17,7 +17,9 @@ Use an Arduino Uno R3 or classic ATmega328P Nano, or one of the documented ESP32
 
 ## PlatformIO installation
 
-Copy the library folder into your application's `lib/DaewooDA2010X/` directory. Ensure `lib/DaewooDA2010X/library.json` and `lib/DaewooDA2010X/src/daewoo_da2010x.h` are present. An Uno environment for the application can use these settings.
+Add `https://github.com/br4593/DA2010X_IRemote.git` to your application's `lib_deps`. PlatformIO then installs IRremote as a dependency.
+
+To use a local copy instead, place the library folder in your application's `lib/DaewooDA2010X/` directory. Ensure `lib/DaewooDA2010X/library.json` and `lib/DaewooDA2010X/src/daewoo_da2010x.h` are present. An Uno environment for a local copy can use these settings.
 
 ```ini
 [env:uno]
@@ -44,7 +46,7 @@ All example sketches accept one key per line and ignore longer lines.
 
 ## Sending and configuration
 
-Use the [BasicControl sketch](../examples/BasicControl/BasicControl.ino) or the [README quick start](../README.md#quick-start) as a copyable application. The following sketch demonstrates a per-call repeat override and configuration. Enter `t` to send Timer once with the override.
+Use the [BasicControl sketch](../examples/BasicControl/BasicControl.ino) as a copyable application. The following sketch demonstrates a per-call repeat override and configuration. Enter `t` to send Timer once with the override.
 
 ```cpp
 #include <Arduino.h>

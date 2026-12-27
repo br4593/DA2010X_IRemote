@@ -9,7 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Initial 0.1.0 implementation of all seven DA2010X button commands with configurable raw IR timing and repetition.
 - Arduino-IRremote backend, interactive Arduino examples, and PlatformIO board targets.
 - Desktop protocol and transmission tests, CI configuration, and experimental hardware validation guidance.
-- ESP32 Dev Module bench project with BasicControl and AllCommands environments.
+- `esp32-all-commands` PlatformIO environment for bench tests on an ESP32 Dev Module.
 
 ### Changed
 
