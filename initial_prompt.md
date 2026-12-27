@@ -86,7 +86,7 @@ bool IsValidCommand(Command command) {
     case Command::kRotation:
     case Command::kTempUp:
     case Command::kTempDown:
-    case Command::kSun:
+    case Command::kHeatLevel:
     case Command::kTimer:
     case Command::kAnimation:
       return true;
@@ -287,7 +287,7 @@ enum class Command : uint8_t {
   kPower = 0x01,
   kRotation = 0x02,
   kTempUp = 0x04,
-  kSun = 0x08,
+  kHeatLevel = 0x08,
   kTimer = 0x10,
   kTempDown = 0x20,
   kAnimation = 0x3F,
@@ -303,7 +303,7 @@ enum class Command : uint8_t {
 | Power | 0x01 | 0xD81 | 110110000001 |
 | Rotation | 0x02 | 0xD82 | 110110000010 |
 | TempUp | 0x04 | 0xD84 | 110110000100 |
-| Sun | 0x08 | 0xD88 | 110110001000 |
+| Heat Level | 0x08 | 0xD88 | 110110001000 |
 | Timer | 0x10 | 0xD90 | 110110010000 |
 | TempDown | 0x20 | 0xDA0 | 110110100000 |
 | Animation | 0x3F | 0xDBF | 110110111111 |
@@ -389,7 +389,7 @@ The generic decoder reports a separate 10-bit representation.
 | Power | 0x3F2, derived |
 | Rotation | 0x1F2 |
 | TempUp | 0x2F2 |
-| Sun | 0x372 |
+| Heat Level | 0x372 |
 | Timer | 0x3B2 |
 | TempDown | 0x3D2 |
 | Animation | 0x012 |
@@ -500,7 +500,7 @@ class DaewooDA2010X {
   bool Rotation();
   bool TempUp();
   bool TempDown();
-  bool Sun();
+  bool HeatLevel();
   bool Timer();
   bool Animation();
 
@@ -700,7 +700,7 @@ heater.Power();
 heater.Rotation();
 heater.TempUp();
 heater.TempDown();
-heater.Sun();
+heater.HeatLevel();
 heater.Timer();
 heater.Animation();
 ```
@@ -718,7 +718,7 @@ Daewoo DA2010X IR Controller
 2 - Rotation
 3 - Temperature Up
 4 - Temperature Down
-5 - Sun
+5 - Heat Level
 6 - Timer
 7 - Animation
 
@@ -986,7 +986,7 @@ Use the following matrix as the baseline for the validation record. Keep current
 | Power | Measured | Not tested |
 | Rotation | Reconstructed | Not tested |
 | TempUp | Reconstructed | Not tested |
-| Sun | Measured | Not tested |
+| Heat Level | Measured | Not tested |
 | Timer | Reconstructed | Not tested |
 | TempDown | Reconstructed | Not tested |
 | Animation | Measured | Not tested |
@@ -1040,7 +1040,7 @@ Test all seven commands against independently defined expected values.
 EXPECT_EQ(Encode(Command::kPower), 0xD81);
 EXPECT_EQ(Encode(Command::kRotation), 0xD82);
 EXPECT_EQ(Encode(Command::kTempUp), 0xD84);
-EXPECT_EQ(Encode(Command::kSun), 0xD88);
+EXPECT_EQ(Encode(Command::kHeatLevel), 0xD88);
 EXPECT_EQ(Encode(Command::kTimer), 0xD90);
 EXPECT_EQ(Encode(Command::kTempDown), 0xDA0);
 EXPECT_EQ(Encode(Command::kAnimation), 0xDBF);
@@ -1071,7 +1071,7 @@ Power:
   Trailing silence:     7200 us
   Frame period:        27200 us
 
-Sun:
+Heat Level:
   Raw timing count:       23
   Raw duration:        19150 us
   Trailing silence:     8050 us

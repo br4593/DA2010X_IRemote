@@ -27,10 +27,10 @@ Follow the [Google C++ Style Guide](https://google.github.io/styleguide/cppguide
 
 ## Protocol and validation constraints
 
-- Form the 12-bit physical frame as `(0x36 << 6) | command` and emit it MSB first. Command frames are Power `0xD81`, Rotation `0xD82`, TempUp `0xD84`, Sun `0xD88`, Timer `0xD90`, TempDown `0xDA0`, and Animation `0xDBF`.
+- Form the 12-bit physical frame as `(0x36 << 6) | command` and emit it MSB first. Command frames are Power `0xD81`, Rotation `0xD82`, TempUp `0xD84`, HeatLevel `0xD88`, Timer `0xD90`, TempDown `0xDA0`, and Animation `0xDBF`.
 - Generate exactly 23 alternating durations in microseconds. The first 11 symbols have a mark and space. The final symbol has a mark only. A logical one uses a 1,300 µs mark and a 400 µs space. A logical zero uses a 450 µs mark and a 1,250 µs space.
 - Keep trailing silence separate and derive it from the configured period and waveform duration. The nominal start-to-start period is 27,200 µs. Schedule repeats using rollover-safe elapsed time and account for backend overhead. Reject invalid timing, arithmetic overflow, and excessive blocking durations.
-- The provisional defaults are 38 kHz and three complete frames per command. The carrier is assumed, and the minimum reliable frame count is unknown. Power, Sun, and Animation have measured waveform evidence. Rotation, TempUp, Timer, and TempDown have reconstructed final-mark timing. Physical playback has been confirmed for all seven commands. See [Validation](docs/VALIDATION.md) for the evidence record.
+- The provisional defaults are 38 kHz and three complete frames per command. The carrier is assumed, and the minimum reliable frame count is unknown. Power, HeatLevel, and Animation have measured waveform evidence. Rotation, TempUp, Timer, and TempDown have reconstructed final-mark timing. Physical playback has been confirmed for all seven commands. See [Validation](docs/VALIDATION.md) for the evidence record.
 - Use the physical waveform for transmission. The generic decoder's 10-bit values and UNKNOWN hashes represent different data. Require supporting evidence before changing protocol constants, and update `docs/PROTOCOL.md` and `docs/VALIDATION.md` with that evidence.
 
 ## Appliance safety

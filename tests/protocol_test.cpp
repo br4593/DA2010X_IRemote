@@ -11,7 +11,7 @@ TEST(ProtocolTest, EncodesAllSupportedCommands) {
   EXPECT_EQ(Encode(Command::kPower), 0xD81);
   EXPECT_EQ(Encode(Command::kRotation), 0xD82);
   EXPECT_EQ(Encode(Command::kTempUp), 0xD84);
-  EXPECT_EQ(Encode(Command::kSun), 0xD88);
+  EXPECT_EQ(Encode(Command::kHeatLevel), 0xD88);
   EXPECT_EQ(Encode(Command::kTimer), 0xD90);
   EXPECT_EQ(Encode(Command::kTempDown), 0xDA0);
   EXPECT_EQ(Encode(Command::kAnimation), 0xDBF);
@@ -44,13 +44,14 @@ TEST(ProtocolTest, GeneratesEveryPowerTimingInPhysicalOrder) {
   }
 }
 
-TEST(ProtocolTest, GeneratesEverySunTimingInPhysicalOrder) {
+TEST(ProtocolTest, GeneratesEveryHeatLevelTimingInPhysicalOrder) {
   constexpr uint16_t kExpected[] = {
       1300, 400,  1300, 400,  450,  1250, 1300, 400,  1300, 400,  450, 1250,
       450,  1250, 450,  1250, 1300, 400,  450,  1250, 450,  1250, 450,
   };
   Waveform waveform;
-  ASSERT_TRUE(GenerateWaveform(Command::kSun, ProtocolConfig{}, waveform));
+  ASSERT_TRUE(
+      GenerateWaveform(Command::kHeatLevel, ProtocolConfig{}, waveform));
   for (uint8_t index = 0; index < kRawTimingCount; ++index) {
     EXPECT_EQ(waveform.timings_us[index], kExpected[index]) << +index;
   }
@@ -65,7 +66,7 @@ TEST(ProtocolTest, PreservesOutputOnFailure) {
       GenerateWaveform(static_cast<Command>(0xFF), ProtocolConfig{}, waveform));
   ProtocolConfig invalid;
   invalid.short_space_us = 0;
-  EXPECT_FALSE(GenerateWaveform(Command::kSun, invalid, waveform));
+  EXPECT_FALSE(GenerateWaveform(Command::kHeatLevel, invalid, waveform));
   EXPECT_EQ(waveform.duration_us, 10);
   EXPECT_EQ(waveform.trailing_silence_us, 20);
   EXPECT_EQ(waveform.timings_us[0], 30);

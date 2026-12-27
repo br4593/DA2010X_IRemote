@@ -46,10 +46,11 @@ TEST(TransmissionTest, SendsWithConfiguredCarrierAndCount) {
   ASSERT_TRUE(heater.SetCarrierFrequency(39));
   ASSERT_TRUE(heater.SetFrameCount(2));
 
-  ASSERT_TRUE(heater.Sun());
+  ASSERT_TRUE(heater.HeatLevel());
   ASSERT_EQ(backend.frames.size(), 2);
   Waveform expected;
-  ASSERT_TRUE(GenerateWaveform(Command::kSun, ProtocolConfig{}, expected));
+  ASSERT_TRUE(
+      GenerateWaveform(Command::kHeatLevel, ProtocolConfig{}, expected));
   for (const auto& frame : backend.frames) {
     EXPECT_EQ(frame.tx_pin, 4);
     EXPECT_EQ(frame.carrier_khz, 39);

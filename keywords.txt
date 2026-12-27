@@ -8,7 +8,7 @@ Power	KEYWORD2
 Rotation	KEYWORD2
 TempUp	KEYWORD2
 TempDown	KEYWORD2
-Sun	KEYWORD2
+HeatLevel	KEYWORD2
 Timer	KEYWORD2
 Animation	KEYWORD2
 SetFrameCount	KEYWORD2

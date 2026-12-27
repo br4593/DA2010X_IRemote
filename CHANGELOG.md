@@ -13,6 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- **Breaking:** Rename the Sun command to Heat Level. Use `Command::kHeatLevel` and `HeatLevel()` in place of `Command::kSun` and `Sun()`. The IR frame `0xD88` is unchanged. AllCommands and CustomConfiguration now use the `l` key for it.
 - Record confirmed heater playback for all seven commands.
 - Require at least 1000 µs of trailing silence after the longest command. Shorter frame periods are now rejected.
 - Require one key per line, ended by a newline or carriage return, in all example sketches.

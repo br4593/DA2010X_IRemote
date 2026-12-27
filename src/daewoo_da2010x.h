@@ -74,8 +74,8 @@ class DaewooDA2010X {
   bool TempUp();
   /// Sends Temperature Down and returns the result of Send(Command).
   bool TempDown();
-  /// Sends Sun and returns the result of Send(Command).
-  bool Sun();
+  /// Sends Heat Level and returns the result of Send(Command).
+  bool HeatLevel();
   /// Sends Timer and returns the result of Send(Command).
   bool Timer();
   /// Sends Animation and returns the result of Send(Command).

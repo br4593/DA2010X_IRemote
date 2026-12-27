@@ -104,8 +104,8 @@ INSTANTIATE_TEST_SUITE_P(
                       Sketch{"SerialControl", serial_control::setup,
                              serial_control::loop, '1', Command::kPower, 3},
                       Sketch{"CustomConfiguration", custom_configuration::setup,
-                             custom_configuration::loop, 's', Command::kSun,
-                             2}),
+                             custom_configuration::loop, 'l',
+                             Command::kHeatLevel, 2}),
     [](const ::testing::TestParamInfo<Sketch>& info) {
       return std::string(info.param.name);
     });

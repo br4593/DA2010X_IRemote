@@ -6,8 +6,9 @@ namespace da2010x {
 namespace {
 
 constexpr Command kCommands[] = {
-    Command::kPower, Command::kRotation, Command::kTempUp,    Command::kSun,
-    Command::kTimer, Command::kTempDown, Command::kAnimation,
+    Command::kPower,     Command::kRotation, Command::kTempUp,
+    Command::kHeatLevel, Command::kTimer,    Command::kTempDown,
+    Command::kAnimation,
 };
 
 bool IsValidTiming(uint16_t duration_us) {

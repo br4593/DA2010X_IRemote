@@ -12,7 +12,8 @@ TEST(TimingTest, CalculatesNominalDurationAndSilence) {
   EXPECT_EQ(waveform.trailing_silence_us, 7200);
   EXPECT_EQ(waveform.duration_us + waveform.trailing_silence_us, 27200);
 
-  ASSERT_TRUE(GenerateWaveform(Command::kSun, ProtocolConfig{}, waveform));
+  ASSERT_TRUE(
+      GenerateWaveform(Command::kHeatLevel, ProtocolConfig{}, waveform));
   EXPECT_EQ(waveform.duration_us, 19150);
   EXPECT_EQ(waveform.trailing_silence_us, 8050);
   EXPECT_EQ(waveform.duration_us + waveform.trailing_silence_us, 27200);

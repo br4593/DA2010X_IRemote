@@ -53,7 +53,7 @@ bool PressPower() { return heater.Power(); }
 | Rotation | `Rotation()` | `0xD82` |
 | Temperature Up | `TempUp()` | `0xD84` |
 | Temperature Down | `TempDown()` | `0xDA0` |
-| Sun | `Sun()` | `0xD88` |
+| Heat Level | `HeatLevel()` | `0xD88` |
 | Timer | `Timer()` | `0xD90` |
 | Animation | `Animation()` | `0xDBF` |
 

@@ -10,7 +10,7 @@ enum class Command : uint8_t {
   kPower = 0x01,      ///< Power button.
   kRotation = 0x02,   ///< Rotation button.
   kTempUp = 0x04,     ///< Temperature up button.
-  kSun = 0x08,        ///< Sun button.
+  kHeatLevel = 0x08,  ///< Heat Level button.
   kTimer = 0x10,      ///< Timer button.
   kTempDown = 0x20,   ///< Temperature down button.
   kAnimation = 0x3F,  ///< Animation button.

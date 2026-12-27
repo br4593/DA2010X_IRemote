@@ -18,7 +18,7 @@ The physical frame is `(0x36 << 6) | command`. The six ordinary buttons use one-
 | Power | `0x01` | `0xD81` | `110110000001` | `0x3F2` (derived) |
 | Rotation | `0x02` | `0xD82` | `110110000010` | `0x1F2` |
 | TempUp | `0x04` | `0xD84` | `110110000100` | `0x2F2` |
-| Sun | `0x08` | `0xD88` | `110110001000` | `0x372` |
+| Heat Level | `0x08` | `0xD88` | `110110001000` | `0x372` |
 | Timer | `0x10` | `0xD90` | `110110010000` | `0x3B2` |
 | TempDown | `0x20` | `0xDA0` | `110110100000` | `0x3D2` |
 | Animation | `0x3F` | `0xDBF` | `110110111111` | `0x012` |
