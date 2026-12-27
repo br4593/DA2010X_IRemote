@@ -36,13 +36,13 @@ TEST(TimingTest, UsesActualConfiguredTimingsForTrailingSilence) {
 TEST(TimingTest, ValidatesAgainstLongestCommandWithCustomSymbols) {
   ProtocolConfig config;
   config.long_space_us = 3000;
-  config.frame_period_us = 32250;
+  config.frame_period_us = 33249;
   EXPECT_FALSE(IsValidConfiguration(config));
-  config.frame_period_us = 32251;
+  config.frame_period_us = 33250;
   Waveform waveform;
   ASSERT_TRUE(GenerateWaveform(Command::kPower, config, waveform));
   EXPECT_EQ(waveform.duration_us, 32250);
-  EXPECT_EQ(waveform.trailing_silence_us, 1);
+  EXPECT_EQ(waveform.trailing_silence_us, 1000);
 }
 
 }  // namespace

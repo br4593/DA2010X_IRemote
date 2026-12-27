@@ -28,6 +28,11 @@ TransmissionResult TransmissionBackend::SendFrames(uint8_t tx_pin,
 
     // Waiting against the frame start includes time spent inside SendFrame.
     WaitUntil(start_us, period_us);
+    if (frame + 1 == frame_count) {
+      // Lateness here only lengthens the silence after a complete command.
+      break;
+    }
+
     const uint32_t wake_us = GetTimeUs();
     if (wake_us - start_us > period_us + kMaxWaitLatenessUs) {
       return TransmissionResult::kTimingOverrun;

@@ -34,6 +34,9 @@ constexpr uint8_t kMaxFrameCount = 8;    ///< Most frames per button press.
 constexpr uint16_t kMinTimingUs = 100;   ///< Shortest mark or space.
 constexpr uint16_t kMaxTimingUs = 4000;  ///< Longest mark or space.
 constexpr uint32_t kMaxFramePeriodUs = 50000;  ///< Longest period, in us.
+/// Smallest silence after the longest command, in us. Provisional allowance for
+/// backend overhead, which counts against the frame period.
+constexpr uint32_t kMinTrailingSilenceUs = 1000;
 
 /// User-adjustable carrier, frame count, and symbol timing.
 struct ProtocolConfig {

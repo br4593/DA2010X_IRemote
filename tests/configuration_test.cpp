@@ -62,7 +62,9 @@ TEST(ConfigurationTest, RejectsTimingsThatExceedBoundedFramePeriod) {
   EXPECT_FALSE(IsValidConfiguration(config));
   config.frame_period_us = 20000;
   EXPECT_FALSE(IsValidConfiguration(config));
-  config.frame_period_us = 20001;
+  config.frame_period_us = 20999;
+  EXPECT_FALSE(IsValidConfiguration(config));
+  config.frame_period_us = 21000;
   EXPECT_TRUE(IsValidConfiguration(config));
   config.frame_period_us = 50000;
   EXPECT_TRUE(IsValidConfiguration(config));

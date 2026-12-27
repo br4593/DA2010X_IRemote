@@ -33,11 +33,13 @@ Inside this library's own checkout, `pio run` builds BasicControl for all config
 ## First application
 
 1. Build the driver and connect it to D4 or GPIO4 as described in [Hardware](HARDWARE.md).
-2. Upload BasicControl and open Serial Monitor at 115200 baud. The sketch reports initialization and leaves the transmitter idle. If you opened the monitor after startup, enter `h` to see the status again.
+2. Upload BasicControl and open Serial Monitor at 115200 baud with **Newline** or **Carriage return** enabled. The sketch reports initialization and leaves the transmitter idle. If you opened the monitor after startup, enter `h` to see the status again.
 3. Verify the output separately from the heater using the [validation procedure](VALIDATION.md). During a supervised test, point the LED at the heater receiver and enter `p` to send Power once.
 
+All example sketches accept one key per line and ignore longer lines.
+
 - **AllCommands** accepts `p` for Power, `r` for Rotation, `u` for Temperature Up, `d` for Temperature Down, `s` for Sun, `t` for Timer, and `a` for Animation.
-- **SerialControl** accepts one key per line at 115200 baud. Enable **Newline** or **Carriage return** in Serial Monitor, then enter `h` to display the menu. Enter `r` followed by a separate digit from 1 through 8 to update the frame count without transmitting.
+- **SerialControl** displays its menu when you enter `h`. Enter `r` followed by a separate digit from 1 through 8 to update the frame count without transmitting.
 - **CustomConfiguration** accepts `s` to send Sun with the experimental settings.
 
 ## Sending and configuration
@@ -49,6 +51,8 @@ Use the [BasicControl sketch](../examples/BasicControl/BasicControl.ino) or the 
 #include <daewoo_da2010x.h>
 
 da2010x::DaewooDA2010X heater;
+char key = '\0';
+uint8_t line_length = 0;
 
 void setup() {
   Serial.begin(115200);
@@ -61,8 +65,23 @@ void setup() {
 }
 
 void loop() {
-  if (heater.IsInitialized() && Serial.available() > 0 &&
-      Serial.read() == 't' && !heater.Send(da2010x::Command::kTimer, 2)) {
+  if (Serial.available() == 0) {
+    return;
+  }
+  const char input = static_cast<char>(Serial.read());
+  if (input != '\r' && input != '\n') {
+    key = input;
+    if (line_length < 2) {
+      ++line_length;
+    }
+    return;
+  }
+
+  // Act only on a line that holds exactly one key.
+  const bool send = line_length == 1 && key == 't';
+  line_length = 0;
+  if (send && heater.IsInitialized() &&
+      !heater.Send(da2010x::Command::kTimer, 2)) {
     Serial.print("Transmission error code ");
     Serial.println(static_cast<uint8_t>(heater.GetLastError()));
   }
