@@ -128,6 +128,16 @@ TEST(TransmissionTest, AbortsRepeatsWhenClockWakesTooLate) {
   EXPECT_EQ(backend.frames.size(), 1);
 }
 
+TEST(TransmissionTest, AcceptsLateWakeAfterFinalFrame) {
+  FakeTransmissionBackend backend;
+  backend.wait_lateness_us = TransmissionBackend::kMaxWaitLatenessUs + 1;
+  DaewooDA2010X heater(backend);
+  ASSERT_TRUE(heater.Begin(4));
+  EXPECT_TRUE(heater.Send(Command::kPower, 1));
+  EXPECT_EQ(heater.GetLastError(), Error::kNone);
+  EXPECT_EQ(backend.frames.size(), 1);
+}
+
 TEST(TransmissionTest, PreservesPeriodAfterToleratedWakeLateness) {
   FakeTransmissionBackend backend;
   backend.wait_lateness_us = TransmissionBackend::kMaxWaitLatenessUs;

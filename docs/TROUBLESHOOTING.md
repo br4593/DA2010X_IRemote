@@ -4,6 +4,8 @@
 | --- | --- |
 | No IR output | Confirm `Begin` succeeded, the sketch receives valid input, and the configured pin matches the driver wiring. Measure the drive GPIO with a scope or logic analyzer. |
 | BasicControl shows no startup text | Open Serial Monitor at 115200 baud and enter `h` to show initialization status without sending IR. |
+| Entering a key does nothing | Enable **Newline** or **Carriage return** in Serial Monitor and send exactly one key per line. |
+| Another ESP32 PWM output changes or stops after a send | On core 2.x, keep other outputs off LEDC channels 0 and 1, or move the carrier as described in [ESP32 PWM channels](ARCHITECTURE.md#esp32-pwm-channels). |
 | BasicControl reports `kBackendFailure` on ESP32 | Check that the transmit pin is free and that other code is not using the same PWM resources. If using an earlier build, update the library before retesting repeats with IRremote 4.7.1. |
 | BasicControl reports `kTimingOverrun` | A frame or wait took longer than the scheduler allows. A partial transmission may already have gone out. Capture the timings on the bench before sending again. |
 | Frame appears electrically but no optical signal | Check LED polarity, MOSFET pinout, LED supply, series resistor, and common ground. Use a demodulating receiver to confirm optical output. |

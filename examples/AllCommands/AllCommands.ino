@@ -7,6 +7,32 @@ namespace {
 constexpr uint8_t kTransmitPin = 4;
 da2010x::DaewooDA2010X heater;
 
+// Returns the key from a completed one-character line, or '\0' otherwise.
+char ReadKey() {
+  static char key = '\0';
+  static uint8_t length = 0;
+
+  if (Serial.available() == 0) {
+    return '\0';
+  }
+  const char input = static_cast<char>(Serial.read());
+  if (input != '\r' && input != '\n') {
+    key = input;
+    // Saturate at two so a long line cannot wrap back to a valid length.
+    if (length < 2) {
+      ++length;
+    }
+    return '\0';
+  }
+
+  const uint8_t line_length = length;
+  length = 0;
+  if (line_length > 1) {
+    Serial.println(F("Enter exactly one key per line."));
+  }
+  return line_length == 1 ? key : '\0';
+}
+
 }  // namespace
 
 void setup() {
@@ -16,18 +42,18 @@ void setup() {
     return;
   }
 
-  Serial.println(F("Send one letter for one button command."));
+  Serial.println(F("Send one key per line with a newline or carriage return."));
   Serial.println(F("p Power, r Rotation, u Temp Up, d Temp Down"));
   Serial.println(F("s Sun, t Timer, a Animation"));
 }
 
 void loop() {
-  if (!heater.IsInitialized() || Serial.available() == 0) {
+  if (!heater.IsInitialized()) {
     return;
   }
 
   bool sent = false;
-  switch (Serial.read()) {
+  switch (ReadKey()) {
     case 'p':
       sent = heater.Power();
       break;

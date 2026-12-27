@@ -17,7 +17,7 @@ enum class TransmissionResult : uint8_t {
 /// Low-level interface for synchronous transmission.
 class TransmissionBackend {
  public:
-  /// Maximum tolerated lateness after waiting for a deadline, in us.
+  /// Maximum tolerated lateness when starting a repeat, in us.
   static constexpr uint32_t kMaxWaitLatenessUs = 100;
 
   /// Configures an output pin without sending. Returns false on local failure.
@@ -29,6 +29,7 @@ class TransmissionBackend {
    * Requires a successfully initialized pin, a generated waveform, a valid
    * carrier frequency in kHz, and a frame count from 1 through kMaxFrameCount.
    * Blocks for approximately frame_count times the configured frame period.
+   * Late completion of the final silence is accepted because no repeat follows.
    * An error can occur after one or more frames have gone out.
    */
   TransmissionResult SendFrames(uint8_t tx_pin, const Waveform& waveform,

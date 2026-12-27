@@ -64,4 +64,16 @@ if(BUILD_TESTING)
   target_link_libraries(da2010x_esp32_tests PRIVATE da2010x_protocol GTest::gtest_main)
   enable_project_warnings(da2010x_esp32_tests)
   gtest_discover_tests(da2010x_esp32_tests)
+
+  # Compile the sketches against a scripted Serial and the fake backend.
+  add_executable(da2010x_example_tests
+    tests/example_input_test.cpp
+    src/daewoo_da2010x.cpp
+    src/transmission_backend.cpp)
+  target_include_directories(da2010x_example_tests PRIVATE tests/sketch_stubs)
+  target_compile_definitions(da2010x_example_tests PRIVATE ARDUINO)
+  target_link_libraries(da2010x_example_tests PRIVATE
+    da2010x_protocol GTest::gtest_main)
+  enable_project_warnings(da2010x_example_tests)
+  gtest_discover_tests(da2010x_example_tests)
 endif()

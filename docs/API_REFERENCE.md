@@ -55,7 +55,7 @@ Here `heater` is a controller and `explicit_button_press` comes from user input.
 | `kInvalidFrameCount` | Frame count is outside 1–8. |
 | `kInvalidConfiguration` | Carrier or waveform timing violates configured limits. |
 | `kBackendFailure` | Backend reported an observable local failure. The Arduino backend checks GPIO capability and ESP32 LEDC configuration. Arduino ESP32 core 3.x also reports whether the PWM pin was released. |
-| `kTimingOverrun` | A frame call exceeded its period or the backend reported back more than 100 µs after its deadline. Later repeats are skipped. |
+| `kTimingOverrun` | A frame call exceeded its period, or a repeat was due to start more than 100 µs late. Later repeats are skipped. Lateness after the final frame period is accepted. |
 
 Send checks initialization, command, and frame count in that order before generating a waveform.
 
@@ -80,6 +80,7 @@ Send checks initialization, command, and frame count in that order before genera
 | `kMaxFrameCount` | 8 | Inclusive upper limit for complete frames. |
 | `kMinTimingUs` / `kMaxTimingUs` | 100 / 4000 | Inclusive limits for each mark or space. |
 | `kMaxFramePeriodUs` | 50000 | Inclusive upper limit for the frame period. |
+| `kMinTrailingSilenceUs` | 1000 | Inclusive lower limit for silence after the longest command. |
 
 ### ProtocolConfig
 
@@ -91,9 +92,9 @@ Send checks initialization, command, and frame count in that order before genera
 | `uint16_t short_mark_us` | 450 | 100–4000 and less than `long_mark_us` |
 | `uint16_t short_space_us` | 400 | 100–4000 and less than `long_space_us` |
 | `uint16_t long_space_us` | 1250 | 100–4000 and greater than `short_space_us` |
-| `uint32_t frame_period_us` | 27200 | At most 50000 and strictly longer than every supported waveform with these timings |
+| `uint32_t frame_period_us` | 27200 | At most 50000 and at least 1000 longer than every supported waveform with these timings |
 
-These limits bound software blocking and arithmetic. They allow experimental settings and convey no compatibility guarantee.
+These limits bound software blocking and arithmetic. They allow experimental settings and convey no compatibility guarantee. The 1000 µs minimum silence is a provisional allowance for backend overhead and has not been measured on hardware. A period near the limit can still return `kTimingOverrun`.
 
 ### Waveform
 
@@ -128,4 +129,4 @@ const bool generated = da2010x::GenerateWaveform(
 | `virtual bool SendFrame(uint8_t tx_pin, const Waveform& waveform, uint8_t carrier_khz)` (protected) | Send just the raw timings synchronously using an initialized pin. Return false only on an observable local failure. |
 | `TransmissionBackend& GetIrremoteBackend()` | Arduino-only accessor in `<irremote_backend.h>`. Returns the process-wide Arduino-IRremote backend used by the default controller constructor. |
 
-`TransmissionResult` has three values. `kCompleted` means all frame periods completed. `kBackendFailure` means the backend explicitly reported a send failure. `kTimingOverrun` means raw transmission exceeded the current period or the wait finished more than `TransmissionBackend::kMaxWaitLatenessUs` (100 µs) late.
+`TransmissionResult` has three values. `kCompleted` means all frame periods completed. `kBackendFailure` means the backend explicitly reported a send failure. `kTimingOverrun` means raw transmission exceeded the current period or a wait before a repeat finished more than `TransmissionBackend::kMaxWaitLatenessUs` (100 µs) late.

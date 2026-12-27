@@ -1,6 +1,6 @@
 /build/
 /build-*/
-/.pio/
+.pio/
 /.venv/
 .vscode/
 __pycache__/

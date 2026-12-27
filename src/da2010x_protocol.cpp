@@ -84,9 +84,10 @@ bool IsValidConfiguration(const ProtocolConfig& config) {
     return false;
   }
 
-  // A positive gap is needed even for the longest supported command.
+  // Backend overhead must fit in the gap even for the longest command.
   for (Command command : kCommands) {
-    if (config.frame_period_us <= GetDurationUs(Encode(command), config)) {
+    if (config.frame_period_us <
+        GetDurationUs(Encode(command), config) + kMinTrailingSilenceUs) {
       return false;
     }
   }
