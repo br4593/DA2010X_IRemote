@@ -75,7 +75,7 @@ bool DaewooDA2010X::TempUp() { return Send(Command::kTempUp); }
 
 bool DaewooDA2010X::TempDown() { return Send(Command::kTempDown); }
 
-bool DaewooDA2010X::Sun() { return Send(Command::kSun); }
+bool DaewooDA2010X::HeatLevel() { return Send(Command::kHeatLevel); }
 
 bool DaewooDA2010X::Timer() { return Send(Command::kTimer); }
 

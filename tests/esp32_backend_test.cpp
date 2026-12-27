@@ -118,10 +118,10 @@ TEST_F(Esp32BackendTest, ReattachesCarrierForEveryFrameAndCommand) {
 TEST_F(Esp32BackendTest, AppliesNewCarrierAfterReinitialization) {
   DaewooDA2010X heater;
   ASSERT_TRUE(heater.Begin(4));
-  ASSERT_TRUE(heater.Send(Command::kSun, 1));
+  ASSERT_TRUE(heater.Send(Command::kHeatLevel, 1));
   ASSERT_TRUE(heater.Begin(5));
   ASSERT_TRUE(heater.SetCarrierFrequency(40));
-  ASSERT_TRUE(heater.Send(Command::kSun, 1));
+  ASSERT_TRUE(heater.Send(Command::kHeatLevel, 1));
   ASSERT_EQ(hardware.attachments.size(), 2);
   EXPECT_EQ(hardware.attachments.back().pin, 5);
   EXPECT_EQ(hardware.attachments.back().frequency_hz, 40000);

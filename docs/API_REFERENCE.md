@@ -15,7 +15,7 @@ Include `<daewoo_da2010x.h>` for the controller, or `<da2010x_protocol.h>` for s
 | `bool Rotation()` | Calls `Send(Command::kRotation)`. |
 | `bool TempUp()` | Calls `Send(Command::kTempUp)`. |
 | `bool TempDown()` | Calls `Send(Command::kTempDown)`. |
-| `bool Sun()` | Calls `Send(Command::kSun)`. |
+| `bool HeatLevel()` | Calls `Send(Command::kHeatLevel)`. |
 | `bool Timer()` | Calls `Send(Command::kTimer)`. |
 | `bool Animation()` | Calls `Send(Command::kAnimation)`. |
 | `bool SetFrameCount(uint8_t frame_count)` | Accepts 1–8 total frames. Default 3. Returns false with `kInvalidFrameCount` on rejection. |
@@ -36,7 +36,7 @@ if (heater.Begin(4)) {
   heater.SetFrameCount(2);
   heater.SetCarrierFrequency(38);
   if (explicit_button_press) {
-    const bool sent = heater.Send(da2010x::Command::kSun, 1);
+    const bool sent = heater.Send(da2010x::Command::kHeatLevel, 1);
     const da2010x::Error status = heater.GetLastError();
     // Report sent and status to the user.
   }
@@ -61,7 +61,7 @@ Send checks initialization, command, and frame count in that order before genera
 
 ## Protocol types and functions
 
-`Command : uint8_t` holds six-bit button fields. Values are `kPower = 0x01`, `kRotation = 0x02`, `kTempUp = 0x04`, `kSun = 0x08`, `kTimer = 0x10`, `kTempDown = 0x20`, and `kAnimation = 0x3F`.
+`Command : uint8_t` holds six-bit button fields. Values are `kPower = 0x01`, `kRotation = 0x02`, `kTempUp = 0x04`, `kHeatLevel = 0x08`, `kTimer = 0x10`, `kTempDown = 0x20`, and `kAnimation = 0x3F`.
 
 ### Constants
 

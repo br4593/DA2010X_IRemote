@@ -44,7 +44,7 @@ void setup() {
 
   Serial.println(F("Send one key per line with a newline or carriage return."));
   Serial.println(F("p Power, r Rotation, u Temp Up, d Temp Down"));
-  Serial.println(F("s Sun, t Timer, a Animation"));
+  Serial.println(F("l Heat Level, t Timer, a Animation"));
 }
 
 void loop() {
@@ -66,8 +66,8 @@ void loop() {
     case 'd':
       sent = heater.TempDown();
       break;
-    case 's':
-      sent = heater.Sun();
+    case 'l':
+      sent = heater.HeatLevel();
       break;
     case 't':
       sent = heater.Timer();

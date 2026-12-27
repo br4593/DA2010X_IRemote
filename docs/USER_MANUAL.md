@@ -40,9 +40,9 @@ Inside this library's own checkout, `pio run` builds BasicControl for all config
 
 All example sketches accept one key per line and ignore longer lines.
 
-- **AllCommands** accepts `p` for Power, `r` for Rotation, `u` for Temperature Up, `d` for Temperature Down, `s` for Sun, `t` for Timer, and `a` for Animation.
+- **AllCommands** accepts `p` for Power, `r` for Rotation, `u` for Temperature Up, `d` for Temperature Down, `l` for Heat Level, `t` for Timer, and `a` for Animation.
 - **SerialControl** displays its menu when you enter `h`. Enter `r` followed by a separate digit from 1 through 8 to update the frame count without transmitting.
-- **CustomConfiguration** accepts `s` to send Sun with the experimental settings.
+- **CustomConfiguration** accepts `l` to send Heat Level with the experimental settings.
 
 ## Sending and configuration
 

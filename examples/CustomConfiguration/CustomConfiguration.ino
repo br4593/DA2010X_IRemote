@@ -52,12 +52,13 @@ void setup() {
     return;
   }
 
-  Serial.println(F("Enter s to transmit Sun with experimental timings."));
+  Serial.println(
+      F("Enter l to transmit Heat Level with experimental timings."));
   Serial.println(F("Send one key per line with a newline or carriage return."));
 }
 
 void loop() {
-  if (heater.IsInitialized() && ReadKey() == 's' && !heater.Sun()) {
+  if (heater.IsInitialized() && ReadKey() == 'l' && !heater.HeatLevel()) {
     Serial.println(F("Transmission failed."));
   }
 }

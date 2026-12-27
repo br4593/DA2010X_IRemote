@@ -8,7 +8,7 @@ constexpr uint8_t kTransmitPin = 4;
 constexpr da2010x::Command kMenuCommands[] = {
     da2010x::Command::kPower,     da2010x::Command::kRotation,
     da2010x::Command::kTempUp,    da2010x::Command::kTempDown,
-    da2010x::Command::kSun,       da2010x::Command::kTimer,
+    da2010x::Command::kHeatLevel, da2010x::Command::kTimer,
     da2010x::Command::kAnimation,
 };
 da2010x::DaewooDA2010X heater;
@@ -22,7 +22,7 @@ void PrintHelp() {
   Serial.println(F("2 - Rotation"));
   Serial.println(F("3 - Temperature Up"));
   Serial.println(F("4 - Temperature Down"));
-  Serial.println(F("5 - Sun"));
+  Serial.println(F("5 - Heat Level"));
   Serial.println(F("6 - Timer"));
   Serial.println(F("7 - Animation"));
   Serial.println(F("r - Configure frame count"));

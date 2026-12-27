@@ -7,7 +7,7 @@
 | Power | Measured | Confirmed |
 | Rotation | Reconstructed | Confirmed |
 | TempUp | Reconstructed | Confirmed |
-| Sun | Measured | Confirmed |
+| HeatLevel | Measured | Confirmed |
 | Timer | Reconstructed | Confirmed |
 | TempDown | Reconstructed | Confirmed |
 | Animation | Measured | Confirmed |
