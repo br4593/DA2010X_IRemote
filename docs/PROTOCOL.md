@@ -1,6 +1,6 @@
 # DA2010X infrared protocol
 
-The original project analysis is linked in [the project specification](../initial_prompt.md#4-protocol-specification). The implementation uses the measured and reconstructed physical waveform described there.
+The implementation uses the measured and reconstructed physical waveform described below, based on the [original project analysis](https://chatgpt.com/space/page_8501764ddd7c8191ab9405ba74475ef4).
 
 ## Frame layout
 

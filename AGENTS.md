@@ -4,7 +4,7 @@
 
 Build `DaewooDA2010X`, an experimental C++ library for sending button commands to the Daewoo DA2010X heater over infrared. Target Arduino Uno and Nano, ESP32, ESP32-C3, and ESP32-S3 with Arduino IDE and PlatformIO support. Use Arduino-IRremote for the initial backend. Start at version `0.1.0` and follow semantic versioning.
 
-Keep `initial_prompt.md` as the detailed project specification and acceptance criteria. Use the roadmap there to document future work and keep implementation within the requested scope.
+Use the roadmap in `docs/ARCHITECTURE.md` to document future work and keep implementation within the requested scope.
 
 ## Repository layout and architecture
 
