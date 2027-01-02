@@ -21,12 +21,12 @@ sequenceDiagram
     participant Protocol
     participant Scheduler
     participant IRremote
-    Sketch->>Controller: Send(command, frame_count)
-    Controller->>Protocol: GenerateWaveform(command, config)
+    Sketch->>Controller: Send(eCommand, u8FrameCount)
+    Controller->>Protocol: GenerateWaveform(eCommand, stConfig)
     Protocol-->>Controller: Raw timings and trailing silence
-    Controller->>Scheduler: SendFrames(pin, waveform, carrier, frame_count)
+    Controller->>Scheduler: SendFrames(u8TxPin, stWaveform, u8CarrierKhz, u8FrameCount)
     loop Every requested frame
-        Scheduler->>IRremote: SendFrame(pin, timings, carrier)
+        Scheduler->>IRremote: SendFrame(u8TxPin, stWaveform, u8CarrierKhz)
         IRremote-->>Scheduler: Local call completes
         Scheduler->>Scheduler: Wait for frame deadline using elapsed time
     end

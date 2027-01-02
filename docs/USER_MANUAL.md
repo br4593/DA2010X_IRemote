@@ -52,14 +52,14 @@ Use the [BasicControl sketch](../examples/BasicControl/BasicControl.ino) as a co
 #include <Arduino.h>
 #include <daewoo_da2010x.h>
 
-da2010x::DaewooDA2010X heater;
-char key = '\0';
-uint8_t line_length = 0;
+da2010x::DaewooDA2010X g_objHeater;
+char g_cKey = '\0';
+uint8_t g_u8LineLength = 0;
 
 void setup() {
   Serial.begin(115200);
-  if (!heater.SetFrameCount(3) || !heater.SetCarrierFrequency(38) ||
-      !heater.Begin(4)) {
+  if (!g_objHeater.SetFrameCount(3) || !g_objHeater.SetCarrierFrequency(38) ||
+      !g_objHeater.Begin(4)) {
     Serial.println("Setup failed.");
     return;
   }
@@ -70,22 +70,22 @@ void loop() {
   if (Serial.available() == 0) {
     return;
   }
-  const char input = static_cast<char>(Serial.read());
-  if (input != '\r' && input != '\n') {
-    key = input;
-    if (line_length < 2) {
-      ++line_length;
+  const char cInput = static_cast<char>(Serial.read());
+  if (cInput != '\r' && cInput != '\n') {
+    g_cKey = cInput;
+    if (g_u8LineLength < 2) {
+      ++g_u8LineLength;
     }
     return;
   }
 
   // Act only on a line that holds exactly one key.
-  const bool send = line_length == 1 && key == 't';
-  line_length = 0;
-  if (send && heater.IsInitialized() &&
-      !heater.Send(da2010x::Command::kTimer, 2)) {
+  const bool bSend = g_u8LineLength == 1 && g_cKey == 't';
+  g_u8LineLength = 0;
+  if (bSend && g_objHeater.IsInitialized() &&
+      !g_objHeater.Send(da2010x::Command::kTimer, 2)) {
     Serial.print("Transmission error code ");
-    Serial.println(static_cast<uint8_t>(heater.GetLastError()));
+    Serial.println(static_cast<uint8_t>(g_objHeater.GetLastError()));
   }
 }
 ```

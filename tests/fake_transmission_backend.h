@@ -12,39 +12,39 @@ namespace da2010x {
 
 struct FakeTransmissionBackend : public TransmissionBackend {
   struct Frame {
-    uint8_t tx_pin;
-    uint8_t carrier_khz;
-    uint32_t start_us;
-    Waveform waveform;
+    uint8_t u8TxPin;
+    uint8_t u8CarrierKhz;
+    uint32_t u32StartUs;
+    Waveform stWaveform;
   };
 
-  bool Initialize(uint8_t tx_pin) override {
-    initialized_pins.push_back(tx_pin);
-    return initialize_success;
+  bool Initialize(uint8_t u8TxPin) override {
+    vecInitializedPins.push_back(u8TxPin);
+    return bInitializeSuccess;
   }
 
-  bool initialize_success = true;
-  bool send_success = true;
-  uint32_t now_us = 0;
-  uint32_t send_overhead_us = 0;
-  uint32_t wait_lateness_us = 0;
-  std::vector<uint8_t> initialized_pins;
-  std::vector<Frame> frames;
+  bool bInitializeSuccess = true;
+  bool bSendSuccess = true;
+  uint32_t u32NowUs = 0;
+  uint32_t u32SendOverheadUs = 0;
+  uint32_t u32WaitLatenessUs = 0;
+  std::vector<uint8_t> vecInitializedPins;
+  std::vector<Frame> vecFrames;
 
  protected:
-  uint32_t GetTimeUs() override { return now_us; }
+  uint32_t GetTimeUs() override { return u32NowUs; }
 
-  void WaitUntil(uint32_t start_us, uint32_t duration_us) override {
-    now_us = start_us + duration_us + wait_lateness_us;
+  void WaitUntil(uint32_t u32StartUs, uint32_t u32DurationUs) override {
+    u32NowUs = u32StartUs + u32DurationUs + u32WaitLatenessUs;
   }
 
-  bool SendFrame(uint8_t tx_pin, const Waveform& waveform,
-                 uint8_t carrier_khz) override {
-    if (!send_success) {
+  bool SendFrame(uint8_t u8TxPin, const Waveform& stWaveform,
+                 uint8_t u8CarrierKhz) override {
+    if (!bSendSuccess) {
       return false;
     }
-    frames.push_back({tx_pin, carrier_khz, now_us, waveform});
-    now_us += waveform.duration_us + send_overhead_us;
+    vecFrames.push_back({u8TxPin, u8CarrierKhz, u32NowUs, stWaveform});
+    u32NowUs += stWaveform.u32DurationUs + u32SendOverheadUs;
     return true;
   }
 };

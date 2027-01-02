@@ -11,21 +11,21 @@
 class FakeSerial {
  public:
   void begin(uint32_t) {}
-  int available() const { return static_cast<int>(input.size()); }
+  int available() const { return static_cast<int>(strInput.size()); }
   int read() {
-    if (input.empty()) {
+    if (strInput.empty()) {
       return -1;
     }
-    const char next = input.front();
-    input.erase(0, 1);
-    return static_cast<unsigned char>(next);
+    const char cNext = strInput.front();
+    strInput.erase(0, 1);
+    return static_cast<unsigned char>(cNext);
   }
   template <typename T>
   void print(const T&) {}
   template <typename T>
   void println(const T&) {}
 
-  std::string input;
+  std::string strInput;
 };
 
 extern FakeSerial Serial;

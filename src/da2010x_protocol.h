@@ -40,44 +40,45 @@ constexpr uint32_t kMinTrailingSilenceUs = 1000;
 
 /// User-adjustable carrier, frame count, and symbol timing.
 struct ProtocolConfig {
-  uint8_t carrier_khz = kCarrierKhz;          ///< Carrier frequency in kHz.
-  uint8_t frame_count = kDefaultFrameCount;   ///< Total frames per press.
-  uint16_t long_mark_us = kLongMarkUs;        ///< One mark in us.
-  uint16_t short_mark_us = kShortMarkUs;      ///< Zero mark in us.
-  uint16_t short_space_us = kShortSpaceUs;    ///< One space in us.
-  uint16_t long_space_us = kLongSpaceUs;      ///< Zero space in us.
-  uint32_t frame_period_us = kFramePeriodUs;  ///< Start-to-start period in us.
+  uint8_t u8CarrierKhz = kCarrierKhz;          ///< Carrier frequency in kHz.
+  uint8_t u8FrameCount = kDefaultFrameCount;   ///< Total frames per press.
+  uint16_t u16LongMarkUs = kLongMarkUs;        ///< One mark in us.
+  uint16_t u16ShortMarkUs = kShortMarkUs;      ///< Zero mark in us.
+  uint16_t u16ShortSpaceUs = kShortSpaceUs;    ///< One space in us.
+  uint16_t u16LongSpaceUs = kLongSpaceUs;      ///< Zero space in us.
+  uint32_t u32FramePeriodUs = kFramePeriodUs;  ///< Start-to-start period in us.
 };
 
 /// One physical frame and the silence needed to complete its period.
 struct Waveform {
-  uint16_t timings_us[kRawTimingCount] = {};  ///< Alternating marks and spaces.
-  uint32_t duration_us = 0;                   ///< Sum of the raw timings.
-  uint32_t trailing_silence_us = 0;           ///< Silence after the final mark.
+  /// Alternating marks and spaces.
+  uint16_t au16TimingsUs[kRawTimingCount] = {};
+  uint32_t u32DurationUs = 0;         ///< Sum of the raw timings.
+  uint32_t u32TrailingSilenceUs = 0;  ///< Silence after the final mark.
 };
 
-/// Returns true if command is one of the seven supported button fields.
-bool IsValidCommand(Command command);
+/// Returns true if eCommand is one of the seven supported button fields.
+bool IsValidCommand(Command eCommand);
 
 /// Returns the 12-bit physical frame, or zero for an unsupported command.
-uint16_t Encode(Command command);
+uint16_t Encode(Command eCommand);
 
 /// Returns true for a total frame count in [1, kMaxFrameCount].
-bool IsValidFrameCount(uint8_t frame_count);
+bool IsValidFrameCount(uint8_t u8FrameCount);
 
 /// Returns true if all supported commands fit the configured timing limits.
-bool IsValidConfiguration(const ProtocolConfig& config);
+bool IsValidConfiguration(const ProtocolConfig& stConfig);
 
 /**
  * Generates one MSB-first frame in microseconds.
  *
- * @param command Button field to encode.
- * @param config Valid carrier, repeat count, and frame timings.
- * @param waveform Receives the waveform on success. Unchanged on failure.
+ * @param eCommand Button field to encode.
+ * @param stConfig Valid carrier, repeat count, and frame timings.
+ * @param stWaveform Receives the waveform on success. Unchanged on failure.
  * @return True if the command and configuration were valid.
  */
-bool GenerateWaveform(Command command, const ProtocolConfig& config,
-                      Waveform& waveform);
+bool GenerateWaveform(Command eCommand, const ProtocolConfig& stConfig,
+                      Waveform& stWaveform);
 
 }  // namespace da2010x
 

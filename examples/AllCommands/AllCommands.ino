@@ -5,39 +5,39 @@
 namespace {
 
 constexpr uint8_t kTransmitPin = 4;
-da2010x::DaewooDA2010X heater;
+da2010x::DaewooDA2010X g_objHeater;
 
 // Returns the key from a completed one-character line, or '\0' otherwise.
 char ReadKey() {
-  static char key = '\0';
-  static uint8_t length = 0;
+  static char s_cKey = '\0';
+  static uint8_t s_u8Length = 0;
 
   if (Serial.available() == 0) {
     return '\0';
   }
-  const char input = static_cast<char>(Serial.read());
-  if (input != '\r' && input != '\n') {
-    key = input;
+  const char cInput = static_cast<char>(Serial.read());
+  if (cInput != '\r' && cInput != '\n') {
+    s_cKey = cInput;
     // Saturate at two so a long line cannot wrap back to a valid length.
-    if (length < 2) {
-      ++length;
+    if (s_u8Length < 2) {
+      ++s_u8Length;
     }
     return '\0';
   }
 
-  const uint8_t line_length = length;
-  length = 0;
-  if (line_length > 1) {
+  const uint8_t u8LineLength = s_u8Length;
+  s_u8Length = 0;
+  if (u8LineLength > 1) {
     Serial.println(F("Enter exactly one key per line."));
   }
-  return line_length == 1 ? key : '\0';
+  return u8LineLength == 1 ? s_cKey : '\0';
 }
 
 }  // namespace
 
 void setup() {
   Serial.begin(115200);
-  if (!heater.Begin(kTransmitPin)) {
+  if (!g_objHeater.Begin(kTransmitPin)) {
     Serial.println(F("Initialization failed."));
     return;
   }
@@ -48,37 +48,37 @@ void setup() {
 }
 
 void loop() {
-  if (!heater.IsInitialized()) {
+  if (!g_objHeater.IsInitialized()) {
     return;
   }
 
-  bool sent = false;
+  bool bSent = false;
   switch (ReadKey()) {
     case 'p':
-      sent = heater.Power();
+      bSent = g_objHeater.Power();
       break;
     case 'r':
-      sent = heater.Rotation();
+      bSent = g_objHeater.Rotation();
       break;
     case 'u':
-      sent = heater.TempUp();
+      bSent = g_objHeater.TempUp();
       break;
     case 'd':
-      sent = heater.TempDown();
+      bSent = g_objHeater.TempDown();
       break;
     case 'l':
-      sent = heater.HeatLevel();
+      bSent = g_objHeater.HeatLevel();
       break;
     case 't':
-      sent = heater.Timer();
+      bSent = g_objHeater.Timer();
       break;
     case 'a':
-      sent = heater.Animation();
+      bSent = g_objHeater.Animation();
       break;
     default:
       return;
   }
-  if (sent) {
+  if (bSent) {
     Serial.println(F("Command sent."));
   } else {
     Serial.println(F("Transmission failed."));

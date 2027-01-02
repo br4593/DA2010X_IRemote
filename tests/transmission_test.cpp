@@ -10,144 +10,146 @@ namespace da2010x {
 namespace {
 
 TEST(TransmissionTest, RequiresInitializationWithoutSendingDuringBegin) {
-  FakeTransmissionBackend backend;
-  DaewooDA2010X heater(backend);
-  EXPECT_FALSE(heater.IsInitialized());
-  EXPECT_EQ(heater.GetLastError(), Error::kNone);
-  EXPECT_FALSE(heater.Power());
-  EXPECT_EQ(heater.GetLastError(), Error::kNotInitialized);
-  EXPECT_TRUE(backend.frames.empty());
+  FakeTransmissionBackend objBackend;
+  DaewooDA2010X objHeater(objBackend);
+  EXPECT_FALSE(objHeater.IsInitialized());
+  EXPECT_EQ(objHeater.GetLastError(), Error::kNone);
+  EXPECT_FALSE(objHeater.Power());
+  EXPECT_EQ(objHeater.GetLastError(), Error::kNotInitialized);
+  EXPECT_TRUE(objBackend.vecFrames.empty());
 
-  ASSERT_TRUE(heater.Begin(4));
-  ASSERT_EQ(backend.initialized_pins.size(), 1);
-  EXPECT_EQ(backend.initialized_pins.front(), 4);
-  EXPECT_TRUE(heater.IsInitialized());
-  EXPECT_EQ(heater.GetLastError(), Error::kNone);
-  EXPECT_TRUE(backend.frames.empty());
+  ASSERT_TRUE(objHeater.Begin(4));
+  ASSERT_EQ(objBackend.vecInitializedPins.size(), 1);
+  EXPECT_EQ(objBackend.vecInitializedPins.front(), 4);
+  EXPECT_TRUE(objHeater.IsInitialized());
+  EXPECT_EQ(objHeater.GetLastError(), Error::kNone);
+  EXPECT_TRUE(objBackend.vecFrames.empty());
 }
 
 TEST(TransmissionTest, DisablesSendingAfterFailedReinitialization) {
-  FakeTransmissionBackend backend;
-  DaewooDA2010X heater(backend);
-  ASSERT_TRUE(heater.Begin(4));
+  FakeTransmissionBackend objBackend;
+  DaewooDA2010X objHeater(objBackend);
+  ASSERT_TRUE(objHeater.Begin(4));
 
-  backend.initialize_success = false;
-  EXPECT_FALSE(heater.Begin(8));
-  EXPECT_EQ(heater.GetLastError(), Error::kBackendFailure);
-  EXPECT_FALSE(heater.IsInitialized());
-  EXPECT_FALSE(heater.Power());
-  EXPECT_TRUE(backend.frames.empty());
+  objBackend.bInitializeSuccess = false;
+  EXPECT_FALSE(objHeater.Begin(8));
+  EXPECT_EQ(objHeater.GetLastError(), Error::kBackendFailure);
+  EXPECT_FALSE(objHeater.IsInitialized());
+  EXPECT_FALSE(objHeater.Power());
+  EXPECT_TRUE(objBackend.vecFrames.empty());
 }
 
 TEST(TransmissionTest, SendsWithConfiguredCarrierAndCount) {
-  FakeTransmissionBackend backend;
-  DaewooDA2010X heater(backend);
-  ASSERT_TRUE(heater.Begin(4));
-  ASSERT_TRUE(heater.SetCarrierFrequency(39));
-  ASSERT_TRUE(heater.SetFrameCount(2));
+  FakeTransmissionBackend objBackend;
+  DaewooDA2010X objHeater(objBackend);
+  ASSERT_TRUE(objHeater.Begin(4));
+  ASSERT_TRUE(objHeater.SetCarrierFrequency(39));
+  ASSERT_TRUE(objHeater.SetFrameCount(2));
 
-  ASSERT_TRUE(heater.HeatLevel());
-  ASSERT_EQ(backend.frames.size(), 2);
-  Waveform expected;
+  ASSERT_TRUE(objHeater.HeatLevel());
+  ASSERT_EQ(objBackend.vecFrames.size(), 2);
+  Waveform stExpected;
   ASSERT_TRUE(
-      GenerateWaveform(Command::kHeatLevel, ProtocolConfig{}, expected));
-  for (const auto& frame : backend.frames) {
-    EXPECT_EQ(frame.tx_pin, 4);
-    EXPECT_EQ(frame.carrier_khz, 39);
-    EXPECT_EQ(frame.waveform.duration_us, expected.duration_us);
-    EXPECT_EQ(frame.waveform.trailing_silence_us, expected.trailing_silence_us);
-    for (uint8_t index = 0; index < kRawTimingCount; ++index) {
-      EXPECT_EQ(frame.waveform.timings_us[index], expected.timings_us[index]);
+      GenerateWaveform(Command::kHeatLevel, ProtocolConfig{}, stExpected));
+  for (const auto& stFrame : objBackend.vecFrames) {
+    EXPECT_EQ(stFrame.u8TxPin, 4);
+    EXPECT_EQ(stFrame.u8CarrierKhz, 39);
+    EXPECT_EQ(stFrame.stWaveform.u32DurationUs, stExpected.u32DurationUs);
+    EXPECT_EQ(stFrame.stWaveform.u32TrailingSilenceUs,
+              stExpected.u32TrailingSilenceUs);
+    for (uint8_t u8Index = 0; u8Index < kRawTimingCount; ++u8Index) {
+      EXPECT_EQ(stFrame.stWaveform.au16TimingsUs[u8Index],
+                stExpected.au16TimingsUs[u8Index]);
     }
   }
 }
 
 TEST(TransmissionTest, OverridesCountForOneCommand) {
-  FakeTransmissionBackend backend;
-  DaewooDA2010X heater(backend);
-  ASSERT_TRUE(heater.Begin(4));
-  ASSERT_TRUE(heater.Send(Command::kRotation, 1));
-  ASSERT_EQ(backend.frames.size(), 1);
-  EXPECT_EQ(heater.GetFrameCount(), 3);
-  ASSERT_TRUE(heater.Rotation());
-  EXPECT_EQ(backend.frames.size(), 4);
+  FakeTransmissionBackend objBackend;
+  DaewooDA2010X objHeater(objBackend);
+  ASSERT_TRUE(objHeater.Begin(4));
+  ASSERT_TRUE(objHeater.Send(Command::kRotation, 1));
+  ASSERT_EQ(objBackend.vecFrames.size(), 1);
+  EXPECT_EQ(objHeater.GetFrameCount(), 3);
+  ASSERT_TRUE(objHeater.Rotation());
+  EXPECT_EQ(objBackend.vecFrames.size(), 4);
 }
 
 TEST(TransmissionTest, AccountsForBackendOverheadAcrossClockRollover) {
-  FakeTransmissionBackend backend;
-  backend.now_us = UINT32_MAX - 100;
-  backend.send_overhead_us = 200;
-  const uint32_t first_start_us = backend.now_us;
-  DaewooDA2010X heater(backend);
-  ASSERT_TRUE(heater.Begin(4));
-  ASSERT_TRUE(heater.Power());
-  ASSERT_EQ(backend.frames.size(), 3);
-  EXPECT_EQ(backend.frames[0].start_us, first_start_us);
-  EXPECT_EQ(backend.frames[1].start_us - first_start_us, 27200);
-  EXPECT_EQ(backend.frames[2].start_us - first_start_us, 54400);
-  EXPECT_EQ(backend.now_us - first_start_us, 81600);
+  FakeTransmissionBackend objBackend;
+  objBackend.u32NowUs = UINT32_MAX - 100;
+  objBackend.u32SendOverheadUs = 200;
+  const uint32_t u32FirstStartUs = objBackend.u32NowUs;
+  DaewooDA2010X objHeater(objBackend);
+  ASSERT_TRUE(objHeater.Begin(4));
+  ASSERT_TRUE(objHeater.Power());
+  ASSERT_EQ(objBackend.vecFrames.size(), 3);
+  EXPECT_EQ(objBackend.vecFrames[0].u32StartUs, u32FirstStartUs);
+  EXPECT_EQ(objBackend.vecFrames[1].u32StartUs - u32FirstStartUs, 27200);
+  EXPECT_EQ(objBackend.vecFrames[2].u32StartUs - u32FirstStartUs, 54400);
+  EXPECT_EQ(objBackend.u32NowUs - u32FirstStartUs, 81600);
 }
 
 TEST(TransmissionTest, RejectsInvalidCommandAndOverrideBeforeSending) {
-  FakeTransmissionBackend backend;
-  DaewooDA2010X heater(backend);
-  ASSERT_TRUE(heater.Begin(4));
-  EXPECT_FALSE(heater.Send(static_cast<Command>(0x03)));
-  EXPECT_EQ(heater.GetLastError(), Error::kInvalidCommand);
-  EXPECT_FALSE(heater.Send(Command::kPower, 0));
-  EXPECT_EQ(heater.GetLastError(), Error::kInvalidFrameCount);
-  EXPECT_TRUE(backend.frames.empty());
+  FakeTransmissionBackend objBackend;
+  DaewooDA2010X objHeater(objBackend);
+  ASSERT_TRUE(objHeater.Begin(4));
+  EXPECT_FALSE(objHeater.Send(static_cast<Command>(0x03)));
+  EXPECT_EQ(objHeater.GetLastError(), Error::kInvalidCommand);
+  EXPECT_FALSE(objHeater.Send(Command::kPower, 0));
+  EXPECT_EQ(objHeater.GetLastError(), Error::kInvalidFrameCount);
+  EXPECT_TRUE(objBackend.vecFrames.empty());
 }
 
 TEST(TransmissionTest, ReportsObservableSendFailure) {
-  FakeTransmissionBackend backend;
-  backend.send_success = false;
-  DaewooDA2010X heater(backend);
-  ASSERT_TRUE(heater.Begin(4));
-  EXPECT_FALSE(heater.Power());
-  EXPECT_EQ(heater.GetLastError(), Error::kBackendFailure);
-  EXPECT_TRUE(backend.frames.empty());
+  FakeTransmissionBackend objBackend;
+  objBackend.bSendSuccess = false;
+  DaewooDA2010X objHeater(objBackend);
+  ASSERT_TRUE(objHeater.Begin(4));
+  EXPECT_FALSE(objHeater.Power());
+  EXPECT_EQ(objHeater.GetLastError(), Error::kBackendFailure);
+  EXPECT_TRUE(objBackend.vecFrames.empty());
 }
 
 TEST(TransmissionTest, AbortsRepeatsAfterFrameOverrunsPeriod) {
-  FakeTransmissionBackend backend;
-  backend.send_overhead_us = 7201;
-  DaewooDA2010X heater(backend);
-  ASSERT_TRUE(heater.Begin(4));
-  EXPECT_FALSE(heater.Power());
-  EXPECT_EQ(heater.GetLastError(), Error::kTimingOverrun);
-  EXPECT_EQ(backend.frames.size(), 1);
+  FakeTransmissionBackend objBackend;
+  objBackend.u32SendOverheadUs = 7201;
+  DaewooDA2010X objHeater(objBackend);
+  ASSERT_TRUE(objHeater.Begin(4));
+  EXPECT_FALSE(objHeater.Power());
+  EXPECT_EQ(objHeater.GetLastError(), Error::kTimingOverrun);
+  EXPECT_EQ(objBackend.vecFrames.size(), 1);
 }
 
 TEST(TransmissionTest, AbortsRepeatsWhenClockWakesTooLate) {
-  FakeTransmissionBackend backend;
-  backend.wait_lateness_us = TransmissionBackend::kMaxWaitLatenessUs + 1;
-  DaewooDA2010X heater(backend);
-  ASSERT_TRUE(heater.Begin(4));
-  EXPECT_FALSE(heater.Power());
-  EXPECT_EQ(heater.GetLastError(), Error::kTimingOverrun);
-  EXPECT_EQ(backend.frames.size(), 1);
+  FakeTransmissionBackend objBackend;
+  objBackend.u32WaitLatenessUs = TransmissionBackend::kMaxWaitLatenessUs + 1;
+  DaewooDA2010X objHeater(objBackend);
+  ASSERT_TRUE(objHeater.Begin(4));
+  EXPECT_FALSE(objHeater.Power());
+  EXPECT_EQ(objHeater.GetLastError(), Error::kTimingOverrun);
+  EXPECT_EQ(objBackend.vecFrames.size(), 1);
 }
 
 TEST(TransmissionTest, AcceptsLateWakeAfterFinalFrame) {
-  FakeTransmissionBackend backend;
-  backend.wait_lateness_us = TransmissionBackend::kMaxWaitLatenessUs + 1;
-  DaewooDA2010X heater(backend);
-  ASSERT_TRUE(heater.Begin(4));
-  EXPECT_TRUE(heater.Send(Command::kPower, 1));
-  EXPECT_EQ(heater.GetLastError(), Error::kNone);
-  EXPECT_EQ(backend.frames.size(), 1);
+  FakeTransmissionBackend objBackend;
+  objBackend.u32WaitLatenessUs = TransmissionBackend::kMaxWaitLatenessUs + 1;
+  DaewooDA2010X objHeater(objBackend);
+  ASSERT_TRUE(objHeater.Begin(4));
+  EXPECT_TRUE(objHeater.Send(Command::kPower, 1));
+  EXPECT_EQ(objHeater.GetLastError(), Error::kNone);
+  EXPECT_EQ(objBackend.vecFrames.size(), 1);
 }
 
 TEST(TransmissionTest, PreservesPeriodAfterToleratedWakeLateness) {
-  FakeTransmissionBackend backend;
-  backend.wait_lateness_us = TransmissionBackend::kMaxWaitLatenessUs;
-  DaewooDA2010X heater(backend);
-  ASSERT_TRUE(heater.Begin(4));
-  ASSERT_TRUE(heater.Power());
-  ASSERT_EQ(backend.frames.size(), 3);
-  EXPECT_EQ(backend.frames[1].start_us, 27300);
-  EXPECT_EQ(backend.frames[2].start_us, 54600);
+  FakeTransmissionBackend objBackend;
+  objBackend.u32WaitLatenessUs = TransmissionBackend::kMaxWaitLatenessUs;
+  DaewooDA2010X objHeater(objBackend);
+  ASSERT_TRUE(objHeater.Begin(4));
+  ASSERT_TRUE(objHeater.Power());
+  ASSERT_EQ(objBackend.vecFrames.size(), 3);
+  EXPECT_EQ(objBackend.vecFrames[1].u32StartUs, 27300);
+  EXPECT_EQ(objBackend.vecFrames[2].u32StartUs, 54600);
 }
 
 }  // namespace
