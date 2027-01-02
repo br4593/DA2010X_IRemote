@@ -16,9 +16,9 @@ Use the roadmap in `docs/ARCHITECTURE.md` to document future work and keep imple
 
 ## Mandatory coding standard
 
-Follow the [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html) for library sources, headers, tests, and sketches.
+Follow the [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html) for library sources, headers, tests, and sketches, except that variables use Hungarian notation.
 
-- Use `PascalCase` for types and functions, `kPascalCase` for constants and enumerators, `snake_case` for variables, parameters, struct fields, and source filenames, and `snake_case_` for class fields. Use lowercase namespaces and `UPPER_SNAKE_CASE` for macros. Include measurement units in names where relevant.
+- Use `PascalCase` for types and functions, `kPascalCase` for constants and enumerators, and `snake_case` for source filenames. Name variables, parameters, and struct fields with a Hungarian type prefix and `PascalCase`, such as `u8FrameCount`. Add `m_` for private class fields, `g_` for mutable globals, and `s_` for local statics. See `docs/CODING_STANDARD.md` for the prefix table. Use lowercase namespaces and `UPPER_SNAKE_CASE` for macros. Include measurement units in names where relevant.
 - Use two spaces, no tabs, and an 80-column target. Use Google brace placement, braces for control statements, and namespace-closing comments. Use UTF-8, LF line endings, and a final newline.
 - Use self-contained headers with conventional include guards and explicit dependencies. Group includes in this order where applicable: corresponding header, C standard library, C++ standard library, third-party, and project. Separate groups with a blank line. Keep global `using namespace` declarations out of project code.
 - Use Doxygen-compatible comments for public interfaces. Document parameters, units, limits, defaults, blocking behavior, and return or error semantics where applicable. Explain non-obvious design constraints in implementation comments.

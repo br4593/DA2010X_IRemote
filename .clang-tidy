@@ -13,6 +13,8 @@ Checks: >
   readability-redundant-control-flow
 WarningsAsErrors: '*'
 HeaderFilterRegex: '(^|[/\\])(src|tests)[/\\](da2010x_protocol|daewoo_da2010x|transmission_backend|irremote_backend|fake_transmission_backend)\.h$'
+# clang-tidy checks Hungarian prefixes for built-in types. It has no setting for
+# project types or arrays, so IgnoredRegexp accepts their documented prefixes.
 CheckOptions:
   readability-identifier-naming.NamespaceCase: lower_case
   readability-identifier-naming.ClassCase: CamelCase
@@ -22,10 +24,27 @@ CheckOptions:
   readability-identifier-naming.EnumConstantPrefix: k
   readability-identifier-naming.FunctionCase: CamelCase
   readability-identifier-naming.MethodCase: CamelCase
-  readability-identifier-naming.VariableCase: lower_case
-  readability-identifier-naming.ParameterCase: lower_case
-  readability-identifier-naming.PrivateMemberCase: lower_case
-  readability-identifier-naming.PrivateMemberSuffix: _
+  readability-identifier-naming.VariableCase: CamelCase
+  readability-identifier-naming.VariableHungarianPrefix: On
+  readability-identifier-naming.VariableIgnoredRegexp: '^(a(b|c|u8|u16|u32|e|st|obj)|e|st|obj|pfn)[A-Z][A-Za-z0-9]*$'
+  readability-identifier-naming.ParameterCase: CamelCase
+  readability-identifier-naming.ParameterHungarianPrefix: On
+  readability-identifier-naming.ParameterIgnoredRegexp: '^(a(b|c|u8|u16|u32|e|st|obj)|e|st|obj|pfn)[A-Z][A-Za-z0-9]*$'
+  readability-identifier-naming.MemberCase: CamelCase
+  readability-identifier-naming.MemberHungarianPrefix: On
+  readability-identifier-naming.MemberIgnoredRegexp: '^(a(b|c|u8|u16|u32|e|st|obj)|e|st|obj|pfn)[A-Z][A-Za-z0-9]*$'
+  readability-identifier-naming.PrivateMemberCase: CamelCase
+  readability-identifier-naming.PrivateMemberPrefix: m_
+  readability-identifier-naming.PrivateMemberHungarianPrefix: On
+  readability-identifier-naming.PrivateMemberIgnoredRegexp: '^m_(a(b|c|u8|u16|u32|e|st|obj)|e|st|obj|pfn)[A-Z][A-Za-z0-9]*$'
+  readability-identifier-naming.GlobalVariableCase: CamelCase
+  readability-identifier-naming.GlobalVariablePrefix: g_
+  readability-identifier-naming.GlobalVariableHungarianPrefix: On
+  readability-identifier-naming.GlobalVariableIgnoredRegexp: '^g_(a(b|c|u8|u16|u32|e|st|obj)|e|st|obj|pfn)[A-Z][A-Za-z0-9]*$'
+  readability-identifier-naming.StaticVariableCase: CamelCase
+  readability-identifier-naming.StaticVariablePrefix: s_
+  readability-identifier-naming.StaticVariableHungarianPrefix: On
+  readability-identifier-naming.StaticVariableIgnoredRegexp: '^s_(a(b|c|u8|u16|u32|e|st|obj)|e|st|obj|pfn)[A-Z][A-Za-z0-9]*$'
   readability-identifier-naming.ConstexprVariableCase: CamelCase
   readability-identifier-naming.ConstexprVariablePrefix: k
   readability-identifier-naming.ClassConstantCase: CamelCase

@@ -9,16 +9,17 @@ constexpr uint8_t USE_DEFAULT_FEEDBACK_LED_PIN = 0;
 
 class MockIrSender {
  public:
-  void begin(uint8_t pin, bool feedback, uint8_t feedback_pin);
-  void setSendPin(uint8_t pin);
-  void sendRaw(const uint16_t* timings_us, uint8_t count, uint8_t carrier_khz);
-  void mark(uint16_t duration_us);
-  void space(uint16_t duration_us);
+  void begin(uint8_t u8Pin, bool bFeedback, uint8_t u8FeedbackPin);
+  void setSendPin(uint8_t u8Pin);
+  void sendRaw(const uint16_t* pu16TimingsUs, uint8_t u8Count,
+               uint8_t u8CarrierKhz);
+  void mark(uint16_t u16DurationUs);
+  void space(uint16_t u16DurationUs);
 
  private:
-  uint8_t pin_ = 0;
-  uint8_t last_pin_ = 0;
-  uint8_t last_carrier_khz_ = 0;
+  uint8_t m_u8Pin = 0;
+  uint8_t m_u8LastPin = 0;
+  uint8_t m_u8LastCarrierKhz = 0;
 };
 
 extern MockIrSender IrSender;

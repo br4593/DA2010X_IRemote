@@ -30,9 +30,10 @@ class DaewooDA2010X {
   /**
    * Uses an injected backend with default configuration.
    *
-   * @param backend Non-owning reference. The backend must outlive this object.
+   * @param objBackend Non-owning reference. The backend must outlive this
+   * object.
    */
-  explicit DaewooDA2010X(TransmissionBackend& backend);
+  explicit DaewooDA2010X(TransmissionBackend& objBackend);
 
   DaewooDA2010X(const DaewooDA2010X&) = delete;
   DaewooDA2010X& operator=(const DaewooDA2010X&) = delete;
@@ -40,31 +41,31 @@ class DaewooDA2010X {
   /**
    * Initializes the transmit pin and leaves it idle.
    *
-   * @param tx_pin Output-capable Arduino digital pin number.
+   * @param u8TxPin Output-capable Arduino digital pin number.
    * @return True if initialized. On failure the controller is uninitialized.
    */
-  bool Begin(uint8_t tx_pin);
+  bool Begin(uint8_t u8TxPin);
 
   /**
    * Sends a command using the configured frame count.
    *
-   * @param command Supported remote button.
+   * @param eCommand Supported remote button.
    * @return True if local transmission completed.
    * @see Send(Command, uint8_t)
    */
-  bool Send(Command command);
+  bool Send(Command eCommand);
 
   /**
    * Sends a command with a one-call frame count override.
    *
-   * @param command Supported remote button.
-   * @param frame_count Total frames, from 1 through kMaxFrameCount.
+   * @param eCommand Supported remote button.
+   * @param u8FrameCount Total frames, from 1 through kMaxFrameCount.
    * @return True if local transmission completed. Heater reception is unknown.
    *
-   * Requires successful Begin. Blocks for about frame_count times the current
+   * Requires successful Begin. Blocks for about u8FrameCount times the current
    * frame period. A failure can occur after transmission has started.
    */
-  bool Send(Command command, uint8_t frame_count);
+  bool Send(Command eCommand, uint8_t u8FrameCount);
 
   /// Sends Power and returns the result of Send(Command).
   bool Power();
@@ -82,18 +83,18 @@ class DaewooDA2010X {
   bool Animation();
 
   /// Sets the default frame count (1 through kMaxFrameCount). True on success.
-  bool SetFrameCount(uint8_t frame_count);
+  bool SetFrameCount(uint8_t u8FrameCount);
   /// Returns the default number of frames per command.
   uint8_t GetFrameCount() const;
 
   /// Sets the carrier in kHz (kMinCarrierKhz through kMaxCarrierKhz).
   /// Returns true if the new carrier was accepted.
-  bool SetCarrierFrequency(uint8_t carrier_khz);
+  bool SetCarrierFrequency(uint8_t u8CarrierKhz);
   /// Returns the configured carrier frequency in kHz.
   uint8_t GetCarrierFrequency() const;
 
   /// Applies valid settings atomically. Returns true if accepted.
-  bool SetConfiguration(const ProtocolConfig& config);
+  bool SetConfiguration(const ProtocolConfig& stConfig);
   /// Returns a copy of the active configuration.
   ProtocolConfig GetConfiguration() const;
 
@@ -103,11 +104,11 @@ class DaewooDA2010X {
   Error GetLastError() const;
 
  private:
-  TransmissionBackend& backend_;
-  ProtocolConfig config_;
-  uint8_t tx_pin_;
-  bool initialized_;
-  Error last_error_;
+  TransmissionBackend& m_objBackend;
+  ProtocolConfig m_stConfig;
+  uint8_t m_u8TxPin;
+  bool m_bInitialized;
+  Error m_eLastError;
 };
 
 }  // namespace da2010x

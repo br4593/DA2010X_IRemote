@@ -5,32 +5,32 @@
 namespace {
 
 constexpr uint8_t kTransmitPin = 4;
-da2010x::DaewooDA2010X heater;
+da2010x::DaewooDA2010X g_objHeater;
 
 // Returns the key from a completed one-character line, or '\0' otherwise.
 char ReadKey() {
-  static char key = '\0';
-  static uint8_t length = 0;
+  static char s_cKey = '\0';
+  static uint8_t s_u8Length = 0;
 
   if (Serial.available() == 0) {
     return '\0';
   }
-  const char input = static_cast<char>(Serial.read());
-  if (input != '\r' && input != '\n') {
-    key = input;
+  const char cInput = static_cast<char>(Serial.read());
+  if (cInput != '\r' && cInput != '\n') {
+    s_cKey = cInput;
     // Saturate at two so a long line cannot wrap back to a valid length.
-    if (length < 2) {
-      ++length;
+    if (s_u8Length < 2) {
+      ++s_u8Length;
     }
     return '\0';
   }
 
-  const uint8_t line_length = length;
-  length = 0;
-  if (line_length > 1) {
+  const uint8_t u8LineLength = s_u8Length;
+  s_u8Length = 0;
+  if (u8LineLength > 1) {
     Serial.println(F("Enter exactly one key per line."));
   }
-  return line_length == 1 ? key : '\0';
+  return u8LineLength == 1 ? s_cKey : '\0';
 }
 
 }  // namespace
@@ -39,15 +39,16 @@ void setup() {
   Serial.begin(115200);
 
   // Experimental settings. Compare playback against the original remote.
-  da2010x::ProtocolConfig config = heater.GetConfiguration();
-  config.carrier_khz = 39;
-  config.frame_count = 2;
-  config.long_mark_us = 1280;
-  config.short_mark_us = 470;
-  config.short_space_us = 420;
-  config.long_space_us = 1230;
-  config.frame_period_us = 27400;
-  if (!heater.SetConfiguration(config) || !heater.Begin(kTransmitPin)) {
+  da2010x::ProtocolConfig stConfig = g_objHeater.GetConfiguration();
+  stConfig.u8CarrierKhz = 39;
+  stConfig.u8FrameCount = 2;
+  stConfig.u16LongMarkUs = 1280;
+  stConfig.u16ShortMarkUs = 470;
+  stConfig.u16ShortSpaceUs = 420;
+  stConfig.u16LongSpaceUs = 1230;
+  stConfig.u32FramePeriodUs = 27400;
+  if (!g_objHeater.SetConfiguration(stConfig) ||
+      !g_objHeater.Begin(kTransmitPin)) {
     Serial.println(F("Configuration or initialization failed."));
     return;
   }
@@ -58,7 +59,8 @@ void setup() {
 }
 
 void loop() {
-  if (heater.IsInitialized() && ReadKey() == 'l' && !heater.HeatLevel()) {
+  if (g_objHeater.IsInitialized() && ReadKey() == 'l' &&
+      !g_objHeater.HeatLevel()) {
     Serial.println(F("Transmission failed."));
   }
 }

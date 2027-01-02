@@ -11,10 +11,10 @@ constexpr da2010x::Command kMenuCommands[] = {
     da2010x::Command::kHeatLevel, da2010x::Command::kTimer,
     da2010x::Command::kAnimation,
 };
-da2010x::DaewooDA2010X heater;
-bool awaiting_frame_count = false;
-char input_character = '\0';
-bool extra_characters = false;
+da2010x::DaewooDA2010X g_objHeater;
+bool g_bAwaitingFrameCount = false;
+char g_cInputCharacter = '\0';
+bool g_bExtraCharacters = false;
 
 void PrintHelp() {
   Serial.println(F("Daewoo DA2010X IR Controller"));
@@ -30,22 +30,22 @@ void PrintHelp() {
   Serial.println(F("Send one key per line with a newline or carriage return."));
 }
 
-void HandleInput(char input) {
-  if (input == 'h') {
-    awaiting_frame_count = false;
+void HandleInput(char cInput) {
+  if (cInput == 'h') {
+    g_bAwaitingFrameCount = false;
     PrintHelp();
     return;
   }
-  if (input == 'r') {
-    awaiting_frame_count = true;
+  if (cInput == 'r') {
+    g_bAwaitingFrameCount = true;
     Serial.print(F("Enter a frame count from 1 to "));
     Serial.println(da2010x::kMaxFrameCount);
     return;
   }
-  if (awaiting_frame_count) {
-    if (input >= '1' && input <= '9' &&
-        heater.SetFrameCount(static_cast<uint8_t>(input - '0'))) {
-      awaiting_frame_count = false;
+  if (g_bAwaitingFrameCount) {
+    if (cInput >= '1' && cInput <= '9' &&
+        g_objHeater.SetFrameCount(static_cast<uint8_t>(cInput - '0'))) {
+      g_bAwaitingFrameCount = false;
       Serial.println(F("Frame count updated."));
     } else {
       Serial.println(F("Invalid frame count. Try again or enter h to cancel."));
@@ -53,16 +53,16 @@ void HandleInput(char input) {
     return;
   }
 
-  if (input < '1' || input > '7') {
+  if (cInput < '1' || cInput > '7') {
     Serial.println(F("Unknown input. Enter h for help."));
     return;
   }
 
-  if (heater.Send(kMenuCommands[input - '1'])) {
+  if (g_objHeater.Send(kMenuCommands[cInput - '1'])) {
     Serial.println(F("Sent."));
   } else {
     Serial.print(F("Transmission error code "));
-    Serial.println(static_cast<uint8_t>(heater.GetLastError()));
+    Serial.println(static_cast<uint8_t>(g_objHeater.GetLastError()));
   }
 }
 
@@ -70,7 +70,7 @@ void HandleInput(char input) {
 
 void setup() {
   Serial.begin(115200);
-  if (!heater.Begin(kTransmitPin)) {
+  if (!g_objHeater.Begin(kTransmitPin)) {
     Serial.println(F("Initialization failed."));
     return;
   }
@@ -78,22 +78,22 @@ void setup() {
 }
 
 void loop() {
-  if (!heater.IsInitialized() || Serial.available() == 0) {
+  if (!g_objHeater.IsInitialized() || Serial.available() == 0) {
     return;
   }
 
-  const char input = static_cast<char>(Serial.read());
-  if (input == '\r' || input == '\n') {
-    if (extra_characters) {
+  const char cInput = static_cast<char>(Serial.read());
+  if (cInput == '\r' || cInput == '\n') {
+    if (g_bExtraCharacters) {
       Serial.println(F("Enter exactly one key per line."));
-    } else if (input_character != '\0') {
-      HandleInput(input_character);
+    } else if (g_cInputCharacter != '\0') {
+      HandleInput(g_cInputCharacter);
     }
-    input_character = '\0';
-    extra_characters = false;
-  } else if (input_character == '\0' && input != '\0') {
-    input_character = input;
+    g_cInputCharacter = '\0';
+    g_bExtraCharacters = false;
+  } else if (g_cInputCharacter == '\0' && cInput != '\0') {
+    g_cInputCharacter = cInput;
   } else {
-    extra_characters = true;
+    g_bExtraCharacters = true;
   }
 }

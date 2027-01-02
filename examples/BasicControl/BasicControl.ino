@@ -6,10 +6,10 @@ namespace {
 
 // D4 on AVR Uno/Nano, GPIO4 on the documented ESP32 development boards.
 constexpr uint8_t kTransmitPin = 4;
-da2010x::DaewooDA2010X heater;
+da2010x::DaewooDA2010X g_objHeater;
 
 void PrintStatus() {
-  if (!heater.IsInitialized()) {
+  if (!g_objHeater.IsInitialized()) {
     Serial.print(F("IR initialization failed on pin "));
     Serial.println(kTransmitPin);
     return;
@@ -22,8 +22,8 @@ void PrintStatus() {
 }
 
 void PrintSendError() {
-  const da2010x::Error error = heater.GetLastError();
-  switch (error) {
+  const da2010x::Error eError = g_objHeater.GetLastError();
+  switch (eError) {
     case da2010x::Error::kBackendFailure:
       Serial.println(F("Transmission failed (kBackendFailure)."));
       break;
@@ -32,53 +32,53 @@ void PrintSendError() {
       break;
     default:
       Serial.print(F("Transmission failed with error code "));
-      Serial.println(static_cast<uint8_t>(error));
+      Serial.println(static_cast<uint8_t>(eError));
       break;
   }
 }
 
 // Returns the key from a completed one-character line, or '\0' otherwise.
 char ReadKey() {
-  static char key = '\0';
-  static uint8_t length = 0;
+  static char s_cKey = '\0';
+  static uint8_t s_u8Length = 0;
 
   if (Serial.available() == 0) {
     return '\0';
   }
-  const char input = static_cast<char>(Serial.read());
-  if (input != '\r' && input != '\n') {
-    key = input;
+  const char cInput = static_cast<char>(Serial.read());
+  if (cInput != '\r' && cInput != '\n') {
+    s_cKey = cInput;
     // Saturate at two so a long line cannot wrap back to a valid length.
-    if (length < 2) {
-      ++length;
+    if (s_u8Length < 2) {
+      ++s_u8Length;
     }
     return '\0';
   }
 
-  const uint8_t line_length = length;
-  length = 0;
-  if (line_length > 1) {
+  const uint8_t u8LineLength = s_u8Length;
+  s_u8Length = 0;
+  if (u8LineLength > 1) {
     Serial.println(F("Enter exactly one key per line."));
   }
-  return line_length == 1 ? key : '\0';
+  return u8LineLength == 1 ? s_cKey : '\0';
 }
 
 }  // namespace
 
 void setup() {
   Serial.begin(115200);
-  heater.Begin(kTransmitPin);
+  g_objHeater.Begin(kTransmitPin);
   PrintStatus();
 }
 
 void loop() {
-  const char input = ReadKey();
-  if (input == 'h') {
+  const char cInput = ReadKey();
+  if (cInput == 'h') {
     PrintStatus();
-  } else if (input == 'p') {
-    if (!heater.IsInitialized()) {
+  } else if (cInput == 'p') {
+    if (!g_objHeater.IsInitialized()) {
       PrintStatus();
-    } else if (heater.Power()) {
+    } else if (g_objHeater.Power()) {
       Serial.println(F("Power sent."));
     } else {
       PrintSendError();

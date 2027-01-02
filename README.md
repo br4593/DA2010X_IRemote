@@ -38,13 +38,13 @@ The sketches send nothing at startup and accept one key per line.
 #include <Arduino.h>
 #include <daewoo_da2010x.h>
 
-da2010x::DaewooDA2010X heater;
+da2010x::DaewooDA2010X g_objHeater;
 
 // Call once from setup(). This sends nothing.
-bool StartHeaterRemote() { return heater.Begin(4); }
+bool StartHeaterRemote() { return g_objHeater.Begin(4); }
 
 // Call only in response to explicit user input.
-bool PressPower() { return heater.Power(); }
+bool PressPower() { return g_objHeater.Power(); }
 ```
 
 | Button | Helper | Physical frame |

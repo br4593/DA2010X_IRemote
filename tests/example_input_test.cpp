@@ -30,69 +30,69 @@ namespace da2010x {
 namespace {
 
 FakeTransmissionBackend& GetFakeBackend() {
-  static FakeTransmissionBackend backend;
-  return backend;
+  static FakeTransmissionBackend s_objBackend;
+  return s_objBackend;
 }
 
 struct Sketch {
-  const char* name;
-  void (*setup)();
-  void (*loop)();
-  char key;
-  Command command;
-  uint8_t frame_count;
+  const char* szName;
+  void (*pfnSetup)();
+  void (*pfnLoop)();
+  char cKey;
+  Command eCommand;
+  uint8_t u8FrameCount;
 };
 
 class ExampleInputTest : public ::testing::TestWithParam<Sketch> {
  protected:
   void SetUp() override {
-    Serial.input.clear();
-    GetFakeBackend().frames.clear();
-    GetParam().setup();
+    Serial.strInput.clear();
+    GetFakeBackend().vecFrames.clear();
+    GetParam().pfnSetup();
   }
 
-  // Returns the number of frames sent in response to input.
-  size_t CountFrames(const std::string& input) {
-    GetFakeBackend().frames.clear();
-    Serial.input = input;
-    while (!Serial.input.empty()) {
-      GetParam().loop();
+  // Returns the number of frames sent in response to strInput.
+  size_t CountFrames(const std::string& strInput) {
+    GetFakeBackend().vecFrames.clear();
+    Serial.strInput = strInput;
+    while (!Serial.strInput.empty()) {
+      GetParam().pfnLoop();
     }
-    return GetFakeBackend().frames.size();
+    return GetFakeBackend().vecFrames.size();
   }
 };
 
 TEST_P(ExampleInputTest, StaysIdleWithoutInput) {
-  GetParam().loop();
-  EXPECT_TRUE(GetFakeBackend().frames.empty());
+  GetParam().pfnLoop();
+  EXPECT_TRUE(GetFakeBackend().vecFrames.empty());
 }
 
 TEST_P(ExampleInputTest, SendsOnceForOneKeyLine) {
-  const std::string key(1, GetParam().key);
-  for (const char* ending : {"\n", "\r", "\r\n"}) {
-    ASSERT_EQ(CountFrames(key + ending), GetParam().frame_count);
-    ProtocolConfig config;
-    if (GetParam().loop == custom_configuration::loop) {
-      config = custom_configuration::heater.GetConfiguration();
+  const std::string strKey(1, GetParam().cKey);
+  for (const char* szEnding : {"\n", "\r", "\r\n"}) {
+    ASSERT_EQ(CountFrames(strKey + szEnding), GetParam().u8FrameCount);
+    ProtocolConfig stConfig;
+    if (GetParam().pfnLoop == custom_configuration::loop) {
+      stConfig = custom_configuration::g_objHeater.GetConfiguration();
     }
-    Waveform expected;
-    ASSERT_TRUE(GenerateWaveform(GetParam().command, config, expected));
-    for (uint8_t index = 0; index < kRawTimingCount; ++index) {
-      EXPECT_EQ(GetFakeBackend().frames[0].waveform.timings_us[index],
-                expected.timings_us[index]);
+    Waveform stExpected;
+    ASSERT_TRUE(GenerateWaveform(GetParam().eCommand, stConfig, stExpected));
+    for (uint8_t u8Index = 0; u8Index < kRawTimingCount; ++u8Index) {
+      EXPECT_EQ(GetFakeBackend().vecFrames[0].stWaveform.au16TimingsUs[u8Index],
+                stExpected.au16TimingsUs[u8Index]);
     }
   }
 }
 
 TEST_P(ExampleInputTest, IgnoresLongerLinesAndRecovers) {
-  const std::string key(1, GetParam().key);
+  const std::string strKey(1, GetParam().cKey);
   EXPECT_EQ(CountFrames("help\n"), 0);
   EXPECT_EQ(CountFrames("start\n"), 0);
-  EXPECT_EQ(CountFrames(key + key + "\n"), 0);
+  EXPECT_EQ(CountFrames(strKey + strKey + "\n"), 0);
   // An eight-bit length counter would wrap to one here.
-  EXPECT_EQ(CountFrames(std::string(257, GetParam().key) + "\n"), 0);
+  EXPECT_EQ(CountFrames(std::string(257, GetParam().cKey) + "\n"), 0);
   EXPECT_EQ(CountFrames("\n\r\n"), 0);
-  EXPECT_EQ(CountFrames(key + "\n"), GetParam().frame_count);
+  EXPECT_EQ(CountFrames(strKey + "\n"), GetParam().u8FrameCount);
 }
 
 INSTANTIATE_TEST_SUITE_P(
@@ -106,8 +106,8 @@ INSTANTIATE_TEST_SUITE_P(
                       Sketch{"CustomConfiguration", custom_configuration::setup,
                              custom_configuration::loop, 'l',
                              Command::kHeatLevel, 2}),
-    [](const ::testing::TestParamInfo<Sketch>& info) {
-      return std::string(info.param.name);
+    [](const ::testing::TestParamInfo<Sketch>& stInfo) {
+      return std::string(stInfo.param.szName);
     });
 
 }  // namespace

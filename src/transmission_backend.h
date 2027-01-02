@@ -21,19 +21,19 @@ class TransmissionBackend {
   static constexpr uint32_t kMaxWaitLatenessUs = 100;
 
   /// Configures an output pin without sending. Returns false on local failure.
-  virtual bool Initialize(uint8_t tx_pin) = 0;
+  virtual bool Initialize(uint8_t u8TxPin) = 0;
 
   /**
    * Sends complete frames and waits through the final frame period.
    *
    * Requires a successfully initialized pin, a generated waveform, a valid
    * carrier frequency in kHz, and a frame count from 1 through kMaxFrameCount.
-   * Blocks for approximately frame_count times the configured frame period.
+   * Blocks for approximately u8FrameCount times the configured frame period.
    * Late completion of the final silence is accepted because no repeat follows.
    * An error can occur after one or more frames have gone out.
    */
-  TransmissionResult SendFrames(uint8_t tx_pin, const Waveform& waveform,
-                                uint8_t carrier_khz, uint8_t frame_count);
+  TransmissionResult SendFrames(uint8_t u8TxPin, const Waveform& stWaveform,
+                                uint8_t u8CarrierKhz, uint8_t u8FrameCount);
 
  protected:
   ~TransmissionBackend() = default;
@@ -41,12 +41,12 @@ class TransmissionBackend {
   /// Returns an unsigned microsecond clock that may wrap at 2^32.
   virtual uint32_t GetTimeUs() = 0;
 
-  /// Waits until at least duration_us have elapsed since start_us.
-  virtual void WaitUntil(uint32_t start_us, uint32_t duration_us) = 0;
+  /// Waits until at least u32DurationUs have elapsed since u32StartUs.
+  virtual void WaitUntil(uint32_t u32StartUs, uint32_t u32DurationUs) = 0;
 
   /// Sends the raw timings synchronously. Reports observable local failures.
-  virtual bool SendFrame(uint8_t tx_pin, const Waveform& waveform,
-                         uint8_t carrier_khz) = 0;
+  virtual bool SendFrame(uint8_t u8TxPin, const Waveform& stWaveform,
+                         uint8_t u8CarrierKhz) = 0;
 };
 
 }  // namespace da2010x

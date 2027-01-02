@@ -9,15 +9,15 @@ namespace da2010x {
 namespace {
 
 TEST(ConfigurationTest, UsesProvisionalDefaults) {
-  const ProtocolConfig config;
-  EXPECT_TRUE(IsValidConfiguration(config));
-  EXPECT_EQ(config.carrier_khz, 38);
-  EXPECT_EQ(config.frame_count, 3);
-  EXPECT_EQ(config.long_mark_us, 1300);
-  EXPECT_EQ(config.short_mark_us, 450);
-  EXPECT_EQ(config.short_space_us, 400);
-  EXPECT_EQ(config.long_space_us, 1250);
-  EXPECT_EQ(config.frame_period_us, 27200);
+  const ProtocolConfig stConfig;
+  EXPECT_TRUE(IsValidConfiguration(stConfig));
+  EXPECT_EQ(stConfig.u8CarrierKhz, 38);
+  EXPECT_EQ(stConfig.u8FrameCount, 3);
+  EXPECT_EQ(stConfig.u16LongMarkUs, 1300);
+  EXPECT_EQ(stConfig.u16ShortMarkUs, 450);
+  EXPECT_EQ(stConfig.u16ShortSpaceUs, 400);
+  EXPECT_EQ(stConfig.u16LongSpaceUs, 1250);
+  EXPECT_EQ(stConfig.u32FramePeriodUs, 27200);
 }
 
 TEST(ConfigurationTest, RejectsInvalidFrameCountAndCarrier) {
@@ -27,83 +27,83 @@ TEST(ConfigurationTest, RejectsInvalidFrameCountAndCarrier) {
   EXPECT_FALSE(IsValidFrameCount(9));
   EXPECT_FALSE(IsValidFrameCount(UINT8_MAX));
 
-  ProtocolConfig config;
-  config.carrier_khz = 29;
-  EXPECT_FALSE(IsValidConfiguration(config));
-  config.carrier_khz = 30;
-  EXPECT_TRUE(IsValidConfiguration(config));
-  config.carrier_khz = 60;
-  EXPECT_TRUE(IsValidConfiguration(config));
-  config.carrier_khz = 61;
-  EXPECT_FALSE(IsValidConfiguration(config));
+  ProtocolConfig stConfig;
+  stConfig.u8CarrierKhz = 29;
+  EXPECT_FALSE(IsValidConfiguration(stConfig));
+  stConfig.u8CarrierKhz = 30;
+  EXPECT_TRUE(IsValidConfiguration(stConfig));
+  stConfig.u8CarrierKhz = 60;
+  EXPECT_TRUE(IsValidConfiguration(stConfig));
+  stConfig.u8CarrierKhz = 61;
+  EXPECT_FALSE(IsValidConfiguration(stConfig));
 }
 
 TEST(ConfigurationTest, RejectsInvalidDurations) {
-  ProtocolConfig config;
-  config.long_mark_us = 0;
-  EXPECT_FALSE(IsValidConfiguration(config));
-  config = ProtocolConfig{};
-  config.short_mark_us = 99;
-  EXPECT_FALSE(IsValidConfiguration(config));
-  config = ProtocolConfig{};
-  config.long_space_us = 4001;
-  EXPECT_FALSE(IsValidConfiguration(config));
-  config = ProtocolConfig{};
-  config.short_space_us = config.long_space_us;
-  EXPECT_FALSE(IsValidConfiguration(config));
-  config = ProtocolConfig{};
-  config.long_mark_us = config.short_mark_us;
-  EXPECT_FALSE(IsValidConfiguration(config));
+  ProtocolConfig stConfig;
+  stConfig.u16LongMarkUs = 0;
+  EXPECT_FALSE(IsValidConfiguration(stConfig));
+  stConfig = ProtocolConfig{};
+  stConfig.u16ShortMarkUs = 99;
+  EXPECT_FALSE(IsValidConfiguration(stConfig));
+  stConfig = ProtocolConfig{};
+  stConfig.u16LongSpaceUs = 4001;
+  EXPECT_FALSE(IsValidConfiguration(stConfig));
+  stConfig = ProtocolConfig{};
+  stConfig.u16ShortSpaceUs = stConfig.u16LongSpaceUs;
+  EXPECT_FALSE(IsValidConfiguration(stConfig));
+  stConfig = ProtocolConfig{};
+  stConfig.u16LongMarkUs = stConfig.u16ShortMarkUs;
+  EXPECT_FALSE(IsValidConfiguration(stConfig));
 }
 
 TEST(ConfigurationTest, RejectsTimingsThatExceedBoundedFramePeriod) {
-  ProtocolConfig config;
-  config.frame_period_us = 0;
-  EXPECT_FALSE(IsValidConfiguration(config));
-  config.frame_period_us = 20000;
-  EXPECT_FALSE(IsValidConfiguration(config));
-  config.frame_period_us = 20999;
-  EXPECT_FALSE(IsValidConfiguration(config));
-  config.frame_period_us = 21000;
-  EXPECT_TRUE(IsValidConfiguration(config));
-  config.frame_period_us = 50000;
-  EXPECT_TRUE(IsValidConfiguration(config));
-  config.frame_period_us = 50001;
-  EXPECT_FALSE(IsValidConfiguration(config));
-  config.frame_period_us = UINT32_MAX;
-  EXPECT_FALSE(IsValidConfiguration(config));
+  ProtocolConfig stConfig;
+  stConfig.u32FramePeriodUs = 0;
+  EXPECT_FALSE(IsValidConfiguration(stConfig));
+  stConfig.u32FramePeriodUs = 20000;
+  EXPECT_FALSE(IsValidConfiguration(stConfig));
+  stConfig.u32FramePeriodUs = 20999;
+  EXPECT_FALSE(IsValidConfiguration(stConfig));
+  stConfig.u32FramePeriodUs = 21000;
+  EXPECT_TRUE(IsValidConfiguration(stConfig));
+  stConfig.u32FramePeriodUs = 50000;
+  EXPECT_TRUE(IsValidConfiguration(stConfig));
+  stConfig.u32FramePeriodUs = 50001;
+  EXPECT_FALSE(IsValidConfiguration(stConfig));
+  stConfig.u32FramePeriodUs = UINT32_MAX;
+  EXPECT_FALSE(IsValidConfiguration(stConfig));
 
-  config.frame_period_us = 50000;
-  config.long_mark_us = 4000;
-  config.short_mark_us = 3999;
-  config.long_space_us = 4000;
-  config.short_space_us = 3999;
-  EXPECT_FALSE(IsValidConfiguration(config));
-  config.long_space_us = UINT16_MAX;
-  EXPECT_FALSE(IsValidConfiguration(config));
+  stConfig.u32FramePeriodUs = 50000;
+  stConfig.u16LongMarkUs = 4000;
+  stConfig.u16ShortMarkUs = 3999;
+  stConfig.u16LongSpaceUs = 4000;
+  stConfig.u16ShortSpaceUs = 3999;
+  EXPECT_FALSE(IsValidConfiguration(stConfig));
+  stConfig.u16LongSpaceUs = UINT16_MAX;
+  EXPECT_FALSE(IsValidConfiguration(stConfig));
 }
 
 TEST(ConfigurationTest, PreservesValidSettingsAfterRejection) {
-  FakeTransmissionBackend backend;
-  DaewooDA2010X heater(backend);
+  FakeTransmissionBackend objBackend;
+  DaewooDA2010X objHeater(objBackend);
 
-  ASSERT_TRUE(heater.SetFrameCount(5));
-  ASSERT_TRUE(heater.SetCarrierFrequency(40));
-  EXPECT_FALSE(heater.SetFrameCount(0));
-  EXPECT_EQ(heater.GetLastError(), Error::kInvalidFrameCount);
-  EXPECT_FALSE(heater.SetCarrierFrequency(200));
-  EXPECT_EQ(heater.GetLastError(), Error::kInvalidConfiguration);
+  ASSERT_TRUE(objHeater.SetFrameCount(5));
+  ASSERT_TRUE(objHeater.SetCarrierFrequency(40));
+  EXPECT_FALSE(objHeater.SetFrameCount(0));
+  EXPECT_EQ(objHeater.GetLastError(), Error::kInvalidFrameCount);
+  EXPECT_FALSE(objHeater.SetCarrierFrequency(200));
+  EXPECT_EQ(objHeater.GetLastError(), Error::kInvalidConfiguration);
 
-  ProtocolConfig config = heater.GetConfiguration();
-  config.carrier_khz = 50;
-  config.frame_count = 2;
-  config.frame_period_us = 1;
-  EXPECT_FALSE(heater.SetConfiguration(config));
-  EXPECT_EQ(heater.GetConfiguration().frame_period_us, 27200);
-  EXPECT_EQ(heater.GetFrameCount(), 5);
-  EXPECT_EQ(heater.GetCarrierFrequency(), 40);
-  EXPECT_FALSE(heater.IsInitialized());
-  EXPECT_TRUE(backend.frames.empty());
+  ProtocolConfig stConfig = objHeater.GetConfiguration();
+  stConfig.u8CarrierKhz = 50;
+  stConfig.u8FrameCount = 2;
+  stConfig.u32FramePeriodUs = 1;
+  EXPECT_FALSE(objHeater.SetConfiguration(stConfig));
+  EXPECT_EQ(objHeater.GetConfiguration().u32FramePeriodUs, 27200);
+  EXPECT_EQ(objHeater.GetFrameCount(), 5);
+  EXPECT_EQ(objHeater.GetCarrierFrequency(), 40);
+  EXPECT_FALSE(objHeater.IsInitialized());
+  EXPECT_TRUE(objBackend.vecFrames.empty());
 }
 
 }  // namespace

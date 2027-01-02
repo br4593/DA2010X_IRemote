@@ -11,99 +11,101 @@ constexpr Command kCommands[] = {
     Command::kAnimation,
 };
 
-bool IsValidTiming(uint16_t duration_us) {
-  return duration_us >= kMinTimingUs && duration_us <= kMaxTimingUs;
+bool IsValidTiming(uint16_t u16DurationUs) {
+  return u16DurationUs >= kMinTimingUs && u16DurationUs <= kMaxTimingUs;
 }
 
-Waveform BuildWaveform(uint16_t frame, const ProtocolConfig& config) {
-  Waveform waveform;
-  uint8_t timing_index = 0;
+Waveform BuildWaveform(uint16_t u16Frame, const ProtocolConfig& stConfig) {
+  Waveform stWaveform;
+  uint8_t u8TimingIndex = 0;
 
-  for (uint16_t mask = 1U << (kFrameBits - 1); mask != 0; mask >>= 1) {
-    const bool one = (frame & mask) != 0;
-    const uint16_t mark_us = one ? config.long_mark_us : config.short_mark_us;
-    waveform.timings_us[timing_index++] = mark_us;
-    waveform.duration_us += mark_us;
-    if (mask != 1) {
-      const uint16_t space_us =
-          one ? config.short_space_us : config.long_space_us;
-      waveform.timings_us[timing_index++] = space_us;
-      waveform.duration_us += space_us;
+  for (uint16_t u16Mask = 1U << (kFrameBits - 1); u16Mask != 0; u16Mask >>= 1) {
+    const bool bOne = (u16Frame & u16Mask) != 0;
+    const uint16_t u16MarkUs =
+        bOne ? stConfig.u16LongMarkUs : stConfig.u16ShortMarkUs;
+    stWaveform.au16TimingsUs[u8TimingIndex++] = u16MarkUs;
+    stWaveform.u32DurationUs += u16MarkUs;
+    if (u16Mask != 1) {
+      const uint16_t u16SpaceUs =
+          bOne ? stConfig.u16ShortSpaceUs : stConfig.u16LongSpaceUs;
+      stWaveform.au16TimingsUs[u8TimingIndex++] = u16SpaceUs;
+      stWaveform.u32DurationUs += u16SpaceUs;
     }
   }
 
-  return waveform;
+  return stWaveform;
 }
 
-uint32_t GetDurationUs(uint16_t frame, const ProtocolConfig& config) {
-  const uint32_t one_symbol_us =
-      static_cast<uint32_t>(config.long_mark_us) + config.short_space_us;
-  const uint32_t zero_symbol_us =
-      static_cast<uint32_t>(config.short_mark_us) + config.long_space_us;
-  uint32_t duration_us =
-      (frame & 1U) != 0 ? config.long_mark_us : config.short_mark_us;
-  for (frame >>= 1; frame != 0; frame >>= 1) {
-    duration_us += (frame & 1U) != 0 ? one_symbol_us : zero_symbol_us;
+uint32_t GetDurationUs(uint16_t u16Frame, const ProtocolConfig& stConfig) {
+  const uint32_t u32OneSymbolUs =
+      static_cast<uint32_t>(stConfig.u16LongMarkUs) + stConfig.u16ShortSpaceUs;
+  const uint32_t u32ZeroSymbolUs =
+      static_cast<uint32_t>(stConfig.u16ShortMarkUs) + stConfig.u16LongSpaceUs;
+  uint32_t u32DurationUs =
+      (u16Frame & 1U) != 0 ? stConfig.u16LongMarkUs : stConfig.u16ShortMarkUs;
+  for (u16Frame >>= 1; u16Frame != 0; u16Frame >>= 1) {
+    u32DurationUs += (u16Frame & 1U) != 0 ? u32OneSymbolUs : u32ZeroSymbolUs;
   }
   // All supported frames have the same leading one at bit 11.
-  return duration_us;
+  return u32DurationUs;
 }
 
 }  // namespace
 
-bool IsValidCommand(Command command) {
-  for (Command supported : kCommands) {
-    if (command == supported) {
+bool IsValidCommand(Command eCommand) {
+  for (Command eSupported : kCommands) {
+    if (eCommand == eSupported) {
       return true;
     }
   }
   return false;
 }
 
-uint16_t Encode(Command command) {
-  if (!IsValidCommand(command)) {
+uint16_t Encode(Command eCommand) {
+  if (!IsValidCommand(eCommand)) {
     return 0;
   }
-  return (kPrefix << kCommandBits) | static_cast<uint8_t>(command);
+  return (kPrefix << kCommandBits) | static_cast<uint8_t>(eCommand);
 }
 
-bool IsValidFrameCount(uint8_t frame_count) {
-  return frame_count != 0 && frame_count <= kMaxFrameCount;
+bool IsValidFrameCount(uint8_t u8FrameCount) {
+  return u8FrameCount != 0 && u8FrameCount <= kMaxFrameCount;
 }
 
-bool IsValidConfiguration(const ProtocolConfig& config) {
-  if (!IsValidFrameCount(config.frame_count) ||
-      config.carrier_khz < kMinCarrierKhz ||
-      config.carrier_khz > kMaxCarrierKhz ||
-      !IsValidTiming(config.long_mark_us) ||
-      !IsValidTiming(config.short_mark_us) ||
-      !IsValidTiming(config.short_space_us) ||
-      !IsValidTiming(config.long_space_us) ||
-      config.long_mark_us <= config.short_mark_us ||
-      config.long_space_us <= config.short_space_us ||
-      config.frame_period_us > kMaxFramePeriodUs) {
+bool IsValidConfiguration(const ProtocolConfig& stConfig) {
+  if (!IsValidFrameCount(stConfig.u8FrameCount) ||
+      stConfig.u8CarrierKhz < kMinCarrierKhz ||
+      stConfig.u8CarrierKhz > kMaxCarrierKhz ||
+      !IsValidTiming(stConfig.u16LongMarkUs) ||
+      !IsValidTiming(stConfig.u16ShortMarkUs) ||
+      !IsValidTiming(stConfig.u16ShortSpaceUs) ||
+      !IsValidTiming(stConfig.u16LongSpaceUs) ||
+      stConfig.u16LongMarkUs <= stConfig.u16ShortMarkUs ||
+      stConfig.u16LongSpaceUs <= stConfig.u16ShortSpaceUs ||
+      stConfig.u32FramePeriodUs > kMaxFramePeriodUs) {
     return false;
   }
 
   // Backend overhead must fit in the gap even for the longest command.
-  for (Command command : kCommands) {
-    if (config.frame_period_us <
-        GetDurationUs(Encode(command), config) + kMinTrailingSilenceUs) {
+  for (Command eCommand : kCommands) {
+    if (stConfig.u32FramePeriodUs <
+        GetDurationUs(Encode(eCommand), stConfig) + kMinTrailingSilenceUs) {
       return false;
     }
   }
   return true;
 }
 
-bool GenerateWaveform(Command command, const ProtocolConfig& config,
-                      Waveform& waveform) {
-  const uint16_t frame = Encode(command);
-  if (frame == 0 || !IsValidConfiguration(config)) {
+bool GenerateWaveform(Command eCommand, const ProtocolConfig& stConfig,
+                      Waveform& stWaveform) {
+  const uint16_t u16Frame = Encode(eCommand);
+  if (u16Frame == 0 || !IsValidConfiguration(stConfig)) {
     return false;
   }
 
-  waveform = BuildWaveform(frame, config);
-  waveform.trailing_silence_us = config.frame_period_us - waveform.duration_us;
+  stWaveform = BuildWaveform(u16Frame, stConfig);
+  stWaveform.u32TrailingSilenceUs =
+      stConfig.u32FramePeriodUs - stWaveform.u32DurationUs;
   return true;
 }
 

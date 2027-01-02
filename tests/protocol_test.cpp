@@ -18,14 +18,14 @@ TEST(ProtocolTest, EncodesAllSupportedCommands) {
 }
 
 TEST(ProtocolTest, RejectsUnsupportedBitFields) {
-  for (uint16_t value = 0; value <= 255; ++value) {
-    const bool expected = value == 1 || value == 2 || value == 4 ||
-                          value == 8 || value == 16 || value == 32 ||
-                          value == 63;
-    const auto command = static_cast<Command>(value);
-    EXPECT_EQ(IsValidCommand(command), expected) << value;
-    if (!expected) {
-      EXPECT_EQ(Encode(command), 0) << value;
+  for (uint16_t u16Value = 0; u16Value <= 255; ++u16Value) {
+    const bool bExpected = u16Value == 1 || u16Value == 2 || u16Value == 4 ||
+                           u16Value == 8 || u16Value == 16 || u16Value == 32 ||
+                           u16Value == 63;
+    const auto eCommand = static_cast<Command>(u16Value);
+    EXPECT_EQ(IsValidCommand(eCommand), bExpected) << u16Value;
+    if (!bExpected) {
+      EXPECT_EQ(Encode(eCommand), 0) << u16Value;
     }
   }
 }
@@ -35,12 +35,13 @@ TEST(ProtocolTest, GeneratesEveryPowerTimingInPhysicalOrder) {
       1300, 400,  1300, 400,  450, 1250, 1300, 400,  1300, 400,  450,  1250,
       450,  1250, 450,  1250, 450, 1250, 450,  1250, 450,  1250, 1300,
   };
-  Waveform waveform;
-  ASSERT_TRUE(GenerateWaveform(Command::kPower, ProtocolConfig{}, waveform));
+  Waveform stWaveform;
+  ASSERT_TRUE(GenerateWaveform(Command::kPower, ProtocolConfig{}, stWaveform));
   EXPECT_EQ(kRawTimingCount, 23);
-  ASSERT_EQ(sizeof(waveform.timings_us), sizeof(kExpected));
-  for (uint8_t index = 0; index < kRawTimingCount; ++index) {
-    EXPECT_EQ(waveform.timings_us[index], kExpected[index]) << +index;
+  ASSERT_EQ(sizeof(stWaveform.au16TimingsUs), sizeof(kExpected));
+  for (uint8_t u8Index = 0; u8Index < kRawTimingCount; ++u8Index) {
+    EXPECT_EQ(stWaveform.au16TimingsUs[u8Index], kExpected[u8Index])
+        << +u8Index;
   }
 }
 
@@ -49,27 +50,28 @@ TEST(ProtocolTest, GeneratesEveryHeatLevelTimingInPhysicalOrder) {
       1300, 400,  1300, 400,  450,  1250, 1300, 400,  1300, 400,  450, 1250,
       450,  1250, 450,  1250, 1300, 400,  450,  1250, 450,  1250, 450,
   };
-  Waveform waveform;
+  Waveform stWaveform;
   ASSERT_TRUE(
-      GenerateWaveform(Command::kHeatLevel, ProtocolConfig{}, waveform));
-  for (uint8_t index = 0; index < kRawTimingCount; ++index) {
-    EXPECT_EQ(waveform.timings_us[index], kExpected[index]) << +index;
+      GenerateWaveform(Command::kHeatLevel, ProtocolConfig{}, stWaveform));
+  for (uint8_t u8Index = 0; u8Index < kRawTimingCount; ++u8Index) {
+    EXPECT_EQ(stWaveform.au16TimingsUs[u8Index], kExpected[u8Index])
+        << +u8Index;
   }
 }
 
 TEST(ProtocolTest, PreservesOutputOnFailure) {
-  Waveform waveform;
-  waveform.duration_us = 10;
-  waveform.trailing_silence_us = 20;
-  waveform.timings_us[0] = 30;
-  EXPECT_FALSE(
-      GenerateWaveform(static_cast<Command>(0xFF), ProtocolConfig{}, waveform));
-  ProtocolConfig invalid;
-  invalid.short_space_us = 0;
-  EXPECT_FALSE(GenerateWaveform(Command::kHeatLevel, invalid, waveform));
-  EXPECT_EQ(waveform.duration_us, 10);
-  EXPECT_EQ(waveform.trailing_silence_us, 20);
-  EXPECT_EQ(waveform.timings_us[0], 30);
+  Waveform stWaveform;
+  stWaveform.u32DurationUs = 10;
+  stWaveform.u32TrailingSilenceUs = 20;
+  stWaveform.au16TimingsUs[0] = 30;
+  EXPECT_FALSE(GenerateWaveform(static_cast<Command>(0xFF), ProtocolConfig{},
+                                stWaveform));
+  ProtocolConfig stInvalid;
+  stInvalid.u16ShortSpaceUs = 0;
+  EXPECT_FALSE(GenerateWaveform(Command::kHeatLevel, stInvalid, stWaveform));
+  EXPECT_EQ(stWaveform.u32DurationUs, 10);
+  EXPECT_EQ(stWaveform.u32TrailingSilenceUs, 20);
+  EXPECT_EQ(stWaveform.au16TimingsUs[0], 30);
 }
 
 }  // namespace
